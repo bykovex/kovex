@@ -167,7 +167,11 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
 <div id="cartItems" class="empty" data-az="Səbətiniz hələ boşdur. Məhsul əlavə edin." data-en="Your cart is empty. Add a product.">Səbətiniz hələ boşdur. Məhsul əlavə edin.</div>
 <div id="cartBottom" hidden>
 <div class="total"><span data-az="Məhsul sayı" data-en="Items">Məhsul sayı</span><span id="totalCount">0</span></div>
-<p class="checkout-note" data-az="Məhsulların qiyməti sifariş zamanı WhatsApp-da dəqiqləşdiriləcək." data-en="Product prices will be confirmed on WhatsApp when ordering.">Məhsulların qiyməti sifariş zamanı WhatsApp-da dəqiqləşdiriləcək.</p>
+<div class="total">
+<span>Ümumi məbləğ</span>
+<span id="cartTotal">0 AZN</span>
+</div>
+  <p class="checkout-note" data-az="Məhsulların qiyməti sifariş zamanı WhatsApp-da dəqiqləşdiriləcək." data-en="Product prices will be confirmed on WhatsApp when ordering.">Məhsulların qiyməti sifariş zamanı WhatsApp-da dəqiqləşdiriləcək.</p>
 <div class="checkout">
 <h3 data-az="Çatdırılma məlumatları" data-en="Delivery details">Çatdırılma məlumatları</h3>
 <label data-az="Ad və soyad" data-en="Full name">Ad və soyad</label>
@@ -198,7 +202,11 @@ const products={
  5:"Racing Flag 27 Sweatshirt - 18 AZN",
  6:"Looking Fot Miracles Sweatshirt - 17 AZN"
 };
-
+const prices={
+ 4:15,
+ 5:18,
+ 6:17
+};
 let cart=[];
 let lang="az";
 
@@ -238,7 +246,9 @@ const bottom=document.getElementById("cartBottom");
 const count=cart.reduce((sum,item)=>sum+item.qty,0);
 document.getElementById("cartCount").textContent=count;
 document.getElementById("totalCount").textContent=count;
-if(cart.length===0){
+const total=cart.reduce((sum,item)=>sum+(prices[item.id]||0)*item.qty,0);
+document.getElementById("cartTotal").textContent=total+" AZN";
+  if(cart.length===0){
 container.className="empty";
 container.textContent=lang==="az"?"Səbətiniz hələ boşdur. Məhsul əlavə edin.":"Your cart is empty. Add a product.";
 bottom.hidden=true;
@@ -253,6 +263,8 @@ row.className="cart-item";
 const info=document.createElement("div");
 const title=document.createElement("strong");
 title.textContent=products[item.id];
+const price=document.createElement("small");
+price.textContent=prices[item.id] ? prices[item.id]+" AZN" : "Qiymət dəqiqləşdirilir";  
 const detail=document.createElement("small");
 detail.textContent=(lang==="az"?"Ölçü: ":"Size: ")+item.size+" · "+(lang==="az"?"Rəng: ":"Color: ")+item.color;
 const qty=document.createElement("div");
@@ -266,7 +278,7 @@ const plus=document.createElement("button");
 plus.textContent="+";
 plus.onclick=()=>changeQty(index,1);
 qty.append(minus,number,plus);
-info.append(title,detail,qty);
+info.append(title,detail,price,qty);
 const remove=document.createElement("button");
 remove.className="remove";
 remove.textContent=lang==="az"?"Sil":"Remove";
