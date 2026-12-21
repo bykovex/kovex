@@ -1,22 +1,278 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="az">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
 <title>KOVEX — Streetwear</title>
 <style>
-:root{--bg:#101010;--fg:#f4f2ed;--muted:#a6a39c;--lime:#d7ff42;--line:#303030}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:1180px;margin:auto;padding:0 22px}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.logo{font-weight:1000;letter-spacing:4px;font-size:25px}.navlinks{display:flex;gap:25px;color:#ddd;font-size:13px;text-transform:uppercase}.lang button{background:none;color:white;border:1px solid #555;padding:8px 10px;cursor:pointer}.lang button.active{background:var(--lime);color:#111;border-color:var(--lime)}.hero{padding:86px 0 74px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}.eyebrow{color:var(--lime);letter-spacing:3px;font-size:11px;font-weight:bold}.hero h1{font-size:clamp(56px,10vw,120px);line-height:.88;letter-spacing:-7px;margin:20px 0}.hero p{color:var(--muted);max-width:440px;line-height:1.7}.cta{display:inline-block;background:var(--lime);color:#111;font-weight:bold;padding:15px 22px;margin-top:16px;font-size:12px;letter-spacing:1px}.visual{min-height:390px;background:linear-gradient(145deg,#252525,#111);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.visual:before{content:'K';font-size:350px;font-weight:1000;color:#252525;position:absolute;line-height:1}.visual span{z-index:1;border:1px solid #777;padding:20px 28px;letter-spacing:5px;font-weight:bold;background:#1119}.section{padding:55px 0;border-top:1px solid var(--line)}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}.section h2{font-size:34px;margin:8px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.product{background:#1b1b1b}.productart{height:260px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#292929,#171717);font-size:58px;font-weight:900;color:#555;letter-spacing:-4px}.productinfo{padding:17px}.productinfo small{color:var(--lime);letter-spacing:2px}.productinfo h3{margin:8px 0 5px}.productinfo p{color:var(--muted);font-size:13px;margin:0}.about{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.aboutbox{background:var(--lime);color:#111;padding:38px;font-size:clamp(28px,5vw,55px);font-weight:900;line-height:.98;letter-spacing:-2px}.contact{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.contact a{border-bottom:1px solid var(--lime);padding-bottom:5px}.foot{padding:28px 0;color:var(--muted);font-size:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between}.hidden{display:none}
-@media(max-width:700px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:60px 0 45px}.visual{min-height:250px}.visual:before{font-size:260px}.grid{grid-template-columns:1fr 1fr}.productart{height:190px}.about{grid-template-columns:1fr}.hero h1{letter-spacing:-4px}.section{padding:40px 0}}@media(max-width:430px){.grid{grid-template-columns:1fr}.productart{height:230px}}
+:root{--bg:#101010;--fg:#f4f2ed;--muted:#a6a39c;--lime:#d7ff42;--line:#303030}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Arial,Helvetica,sans-serif}
+a{color:inherit;text-decoration:none}
+button,select,input,textarea{font:inherit}
+.wrap{max-width:1180px;margin:auto;padding:0 22px}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font-weight:1000;letter-spacing:4px;font-size:25px}
+.navlinks{display:flex;gap:25px;color:#ddd;font-size:13px}
+.lang button{background:none;color:white;border:1px solid #555;padding:8px 10px;cursor:pointer}
+.lang button.active{background:var(--lime);color:#111;border-color:var(--lime)}
+.hero{padding:86px 0 74px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
+.eyebrow{color:var(--lime);letter-spacing:3px;font-size:11px;font-weight:bold}
+.hero h1{font-size:clamp(56px,10vw,120px);line-height:.88;letter-spacing:-7px;margin:20px 0}
+.hero p{color:var(--muted);max-width:440px;line-height:1.7}
+.cta{display:inline-block;background:var(--lime);color:#111;font-weight:bold;padding:15px 22px;margin-top:16px;font-size:12px;letter-spacing:1px}
+.visual{min-height:390px;background:linear-gradient(145deg,#252525,#111);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.visual:before{content:'K';font-size:350px;font-weight:1000;color:#252525;position:absolute;line-height:1}
+.visual span{z-index:1;border:1px solid #777;padding:20px 28px;letter-spacing:5px;font-weight:bold;background:#1119}
+.section{padding:55px 0;border-top:1px solid var(--line)}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}
+.section h2{font-size:34px;margin:8px 0}
+.muted{color:var(--muted);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.product{background:#1b1b1b}
+.productart{height:260px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#292929,#171717);font-size:58px;font-weight:900;color:#555;letter-spacing:-4px}
+.productinfo{padding:17px}
+.productinfo small{color:var(--lime);letter-spacing:2px}
+.productinfo h3{margin:8px 0 5px}
+.productinfo p{color:var(--muted);font-size:13px}
+.price{color:var(--lime);font-weight:bold;margin:14px 0}
+.choice{width:100%;padding:12px;margin:5px 0;background:#111;color:white;border:1px solid #444}
+.add-btn,.checkout-btn{display:block;width:100%;padding:14px;border:0;background:var(--lime);color:#111;font-weight:bold;cursor:pointer;margin-top:10px}
+.cart-section{display:none}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.cart-item-info{flex:1}
+.cart-item small{display:block;color:var(--muted);margin-top:5px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{background:#292929;color:white;border:1px solid #555;padding:7px 11px;cursor:pointer}
+.remove-btn{color:#ff7777;background:none;border:0;cursor:pointer;padding:8px}
+.cart-total{margin-top:20px;padding:18px;background:#1b1b1b;display:flex;justify-content:space-between}
+.formbox{margin-top:20px;padding:20px;background:#1b1b1b}
+.formbox label{display:block;font-size:13px;margin:14px 0 7px}
+.formbox input,.formbox textarea{width:100%;padding:13px;background:#101010;border:1px solid #444;color:white}
+.formbox textarea{min-height:75px;resize:vertical}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.aboutbox{background:var(--lime);color:#111;padding:38px;font-size:clamp(28px,5vw,55px);font-weight:900;line-height:.98;letter-spacing:-2px}
+.contact{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.contact a{border-bottom:1px solid var(--lime);padding-bottom:5px}
+.foot{padding:28px 0;color:var(--muted);font-size:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.whatsapp{position:fixed;bottom:20px;right:20px;background:#25D366;color:white;padding:15px 20px;border-radius:30px;font-weight:bold;z-index:9999}
+@media(max-width:700px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:60px 0 45px}.visual{min-height:250px}.visual:before{font-size:260px}.grid{grid-template-columns:1fr 1fr}.productart{height:190px}.about{grid-template-columns:1fr}.hero h1{letter-spacing:-4px}.section{padding:40px 0}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.productart{height:230px}}
 </style>
 </head>
-<a href="https://wa.me/994772517899" target="_blank"
-style="position:fixed;bottom:20px;right:20px;background:#25D366;color:white;padding:15px 20px;border-radius:30px;text-decoration:none;font-weight:bold;z-index:9999;">
-WhatsApp ilə sifariş et
-</a>
-  <body><div class="wrap">
-<header class="nav"><a class="logo" href="#home">KOVEX</a><nav class="navlinks"><a href="#shop" data-az="Kolleksiya" data-en="Collection">Kolleksiya</a><a href="#about" data-az="Haqqımızda" data-en="About">Haqqımızda</a><a href="#contact" data-az="Əlaqə" data-en="Contact">Əlaqə</a></nav><div class="lang"><button class="active" id="az">AZ</button> <button id="en">EN</button></div></header>
-<main id="home"><section class="hero"><div><div class="eyebrow" data-az="KÜÇƏ STİLİ. ÖZ QAYDALARIN." data-en="STREET STYLE. YOUR RULES.">KÜÇƏ STİLİ. ÖZ QAYDALARIN.</div><h1>OWN<br>YOUR<br>SPACE.</h1><p data-az="KOVEX — gündəlik küçə stilinə yeni baxış. Rahat kəsimlər, cəsarətli xarakter və öz yolun." data-en="KOVEX — a fresh take on everyday streetwear. Relaxed fits, bold attitude, and your own way.">KOVEX — gündəlik küçə stilinə yeni baxış. Rahat kəsimlər, cəsarətli xarakter və öz yolun.</p><a class="cta" href="#shop" data-az="KOLLEKSİYAYA BAX" data-en="EXPLORE COLLECTION">KOLLEKSİYAYA BAX</a></div><div class="visual"><span>STREETWEAR / 001</span></div></section>
-<section class="section" id="shop"><div class="sectionhead"><div><div class="eyebrow">KOVEX / DROP 001</div><h2 data-az="İLK KOLLEKSİYA" data-en="THE FIRST DROP">İLK KOLLEKSİYA</h2></div><div class="muted" data-az="Tezliklə" data-en="Coming soon">Tezliklə</div></div><div class="grid"><article class="product"><div class="productart">KX/01</div><div class="productinfo"><small>01 / HOODIE</small><h3>Oversized Hoodie</h3><p data-az="Məhsul tezliklə əlavə olunacaq" data-en="Product coming soon">Məhsul tezliklə əlavə olunacaq</p></div></article><article class="product"><div class="productart">KX/02</div><div class="productinfo"><small>02 / SWEATSHIRT</small><h3>Core Sweatshirt</h3><p data-az="Məhsul tezliklə əlavə olunacaq" data-en="Product coming soon">Məhsul tezliklə əlavə olunacaq</p></div></article><article class="product"><div class="productart">KX/03</div><div class="productinfo"><small>03 / T-SHIRT</small><h3>Daily Tee</h3><p data-az="Məhsul tezliklə əlavə olunacaq" data-en="Product coming soon">Məhsul tezliklə əlavə olunacaq</p></div></article></div></section>
-<section class="section about" id="about"><div><div class="eyebrow">WHO WE ARE</div><h2 data-az="BU, SADƏCƏ GEYİM DEYİL." data-en="MORE THAN JUST CLOTHING.">BU, SADƏCƏ GEYİM DEYİL.</h2><p class="muted" data-az="KOVEX fərdiliyini geyimlə ifadə edənlər üçündür. Kolleksiyamız hazırlanır — yeniliklər üçün bizi izləyin." data-en="KOVEX is for those who express individuality through what they wear. Our collection is in the works — stay tuned.">KOVEX fərdiliyini geyimlə ifadə edənlər üçündür. Kolleksiyamız hazırlanır — yeniliklər üçün bizi izləyin.</p></div><div class="aboutbox">NO<br>RULES.<br>JUST<br>STYLE.</div></section>
-<section class="section contact" id="contact"><div><div class="eyebrow">GET IN TOUCH</div><h2 data-az="BİZİMLƏ ƏLAQƏ" data-en="GET IN TOUCH">BİZİMLƏ ƏLAQƏ</h2><p class="muted" data-az="Əməkdaşlıq və suallar üçün bizə yaz." data-en="For collaborations and questions, get in touch.">Əməkdaşlıq və suallar üçün bizə yaz.</p></div><a href="mailto:YOUR_EMAIL@example.com">YOUR_EMAIL@example.com ↗</a></section></main>
-<footer class="foot"><span>© 2026 KOVEX</span><span>BUILT FOR THE STREETS.</span></footer></div>
-<script>const buttons={az:document.getElementById('az'),en:document.getElementById('en')};function setLang(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-'+lang+']').forEach(el=>el.textContent=el.getAttribute('data-'+lang));Object.keys(buttons).forEach(k=>buttons[k].classList.toggle('active',k===lang));}buttons.az.addEventListener('click',()=>setLang('az'));buttons.en.addEventListener('click',()=>setLang('en'));</script></body></html>
+<body>
+<div class="wrap">
+<header class="nav">
+<a class="logo" href="#home">KOVEX</a>
+<nav class="navlinks">
+<a href="#shop" data-az="Kolleksiya" data-en="Collection">Kolleksiya</a>
+<a href="#about" data-az="Haqqımızda" data-en="About">Haqqımızda</a>
+<a href="#contact" data-az="Əlaqə" data-en="Contact">Əlaqə</a>
+<a href="#cart" data-az="Səbət" data-en="Cart">Səbət</a>
+</nav>
+<div class="lang"><button class="active" id="az">AZ</button><button id="en">EN</button></div>
+</header>
+
+<main id="home">
+<section class="hero">
+<div>
+<div class="eyebrow">STREET STYLE. YOUR RULES.</div>
+<h1>OWN<br>YOUR<br>SPACE.</h1>
+<p data-az="KOVEX — gündəlik küçə stilinə yeni baxış. Rahat kəsimlər, cəsarətli xarakter və öz yolun." data-en="KOVEX — a fresh take on everyday streetwear. Relaxed fits, bold attitude, and your own way.">KOVEX — gündəlik küçə stilinə yeni baxış. Rahat kəsimlər, cəsarətli xarakter və öz yolun.</p>
+<a class="cta" href="#shop" data-az="KOLLEKSİYAYA BAX" data-en="EXPLORE COLLECTION">KOLLEKSİYAYA BAX</a>
+</div>
+<div class="visual"><span>STREETWEAR / 001</span></div>
+</section>
+
+<section class="section" id="shop">
+<div class="sectionhead">
+<div><div class="eyebrow">KOVEX / DROP 001</div><h2 data-az="İLK KOLLEKSİYA" data-en="THE FIRST DROP">İLK KOLLEKSİYA</h2></div>
+<div class="muted" data-az="İlkin kataloq" data-en="Preview collection">İlkin kataloq</div>
+</div>
+<div class="grid">
+
+<article class="product">
+<div class="productart">KX/01</div>
+<div class="productinfo">
+<small>01 / HOODIE</small><h3>Oversized Hoodie</h3>
+<p data-az="Rahat oversized kəsim." data-en="Relaxed oversized fit.">Rahat oversized kəsim.</p>
+<div class="price" data-az="Qiymət dəqiqləşdiriləcək" data-en="Price to be confirmed">Qiymət dəqiqləşdiriləcək</div>
+<select class="choice size-choice"><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select>
+<select class="choice color-choice"><option value="Qara">Qara / Black</option><option value="Ağ">Ağ / White</option><option value="Boz">Boz / Grey</option></select>
+<button class="add-btn" data-product="Oversized Hoodie" data-az="SƏBƏTƏ ƏLAVƏ ET" data-en="ADD TO CART">SƏBƏTƏ ƏLAVƏ ET</button>
+</div></article>
+
+<article class="product">
+<div class="productart">KX/02</div>
+<div class="productinfo">
+<small>02 / SWEATSHIRT</small><h3>Core Sweatshirt</h3>
+<p data-az="Minimal gündəlik stil." data-en="Minimal everyday style.">Minimal gündəlik stil.</p>
+<div class="price" data-az="Qiymət dəqiqləşdiriləcək" data-en="Price to be confirmed">Qiymət dəqiqləşdiriləcək</div>
+<select class="choice size-choice"><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select>
+<select class="choice color-choice"><option value="Qara">Qara / Black</option><option value="Ağ">Ağ / White</option><option value="Boz">Boz / Grey</option></select>
+<button class="add-btn" data-product="Core Sweatshirt" data-az="SƏBƏTƏ ƏLAVƏ ET" data-en="ADD TO CART">SƏBƏTƏ ƏLAVƏ ET</button>
+</div></article>
+
+<article class="product">
+<div class="productart">KX/03</div>
+<div class="productinfo">
+<small>03 / T-SHIRT</small><h3>Daily Tee</h3>
+<p data-az="Sadə və rahat T-shirt." data-en="Simple and comfortable T-shirt.">Sadə və rahat T-shirt.</p>
+<div class="price" data-az="Qiymət dəqiqləşdiriləcək" data-en="Price to be confirmed">Qiymət dəqiqləşdiriləcək</div>
+<select class="choice size-choice"><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select>
+<select class="choice color-choice"><option value="Qara">Qara / Black</option><option value="Ağ">Ağ / White</option><option value="Boz">Boz / Grey</option></select>
+<button class="add-btn" data-product="Daily Tee" data-az="SƏBƏTƏ ƏLAVƏ ET" data-en="ADD TO CART">SƏBƏTƏ ƏLAVƏ ET</button>
+</div></article>
+
+</div>
+</section>
+
+<section class="section cart-section" id="cart">
+<div class="eyebrow">KOVEX / YOUR SELECTION</div>
+<h2 data-az="SƏBƏTİN" data-en="YOUR CART">SƏBƏTİN</h2>
+<div id="cart-items"></div>
+<div class="cart-total"><strong data-az="Məhsullar" data-en="Items">Məhsullar</strong><strong id="cart-count">0</strong></div>
+<p class="muted" data-az="Qiymətlər sifarişdən əvvəl KOVEX tərəfindən təsdiqlənəcək." data-en="Prices will be confirmed by KOVEX before the order.">Qiymətlər sifarişdən əvvəl KOVEX tərəfindən təsdiqlənəcək.</p>
+<div class="formbox">
+<h3 data-az="SİFARİŞ MƏLUMATLARI" data-en="ORDER DETAILS">SİFARİŞ MƏLUMATLARI</h3>
+<label data-az="Ad və soyad" data-en="Full name">Ad və soyad</label>
+<input id="customer-name" placeholder="Ad və soyad">
+<label data-az="Telefon nömrəsi" data-en="Phone number">Telefon nömrəsi</label>
+<input id="customer-phone" type="tel" placeholder="+994">
+<label data-az="Çatdırılma ünvanı" data-en="Delivery address">Çatdırılma ünvanı</label>
+<textarea id="customer-address" placeholder="Şəhər, küçə, bina və mənzil"></textarea>
+<button class="checkout-btn" id="checkout" data-az="WHATSAPP İLƏ SİFARİŞ ET" data-en="ORDER VIA WHATSAPP">WHATSAPP İLƏ SİFARİŞ ET</button>
+</div>
+</section>
+
+<section class="section about" id="about">
+<div>
+<div class="eyebrow">WHO WE ARE</div>
+<h2 data-az="BU, SADƏCƏ GEYİM DEYİL." data-en="MORE THAN JUST CLOTHING.">BU, SADƏCƏ GEYİM DEYİL.</h2>
+<p class="muted" data-az="KOVEX fərdiliyini geyimlə ifadə edənlər üçündür. Kolleksiyamız hazırlanır — yeniliklər üçün bizi izləyin." data-en="KOVEX is for those who express individuality through what they wear. Our collection is in the works — stay tuned.">KOVEX fərdiliyini geyimlə ifadə edənlər üçündür. Kolleksiyamız hazırlanır — yeniliklər üçün bizi izləyin.</p>
+</div>
+<div class="aboutbox">NO<br>RULES.<br>JUST<br>STYLE.</div>
+</section>
+
+<section class="section contact" id="contact">
+<div><div class="eyebrow">GET IN TOUCH</div><h2 data-az="BİZİMLƏ ƏLAQƏ" data-en="GET IN TOUCH">BİZİMLƏ ƏLAQƏ</h2><p class="muted" data-az="Əməkdaşlıq və suallar üçün bizə yaz." data-en="For collaborations and questions, get in touch.">Əməkdaşlıq və suallar üçün bizə yaz.</p></div>
+<a href="https://wa.me/994772517899" target="_blank">WhatsApp ↗</a>
+</section>
+</main>
+
+<footer class="foot"><span>© 2026 KOVEX</span><span>BUILT FOR THE STREETS.</span></footer>
+</div>
+
+<a class="whatsapp" href="https://wa.me/994772517899" target="_blank">WhatsApp</a>
+
+<script>
+let currentLang="az";
+let cart=[];
+
+const buttons={
+az:document.getElementById("az"),
+en:document.getElementById("en")
+};
+
+function setLang(lang){
+currentLang=lang;
+document.documentElement.lang=lang;
+document.querySelectorAll("[data-"+lang+"]").forEach(el=>{
+el.textContent=el.getAttribute("data-"+lang);
+});
+Object.keys(buttons).forEach(k=>{
+buttons[k].classList.toggle("active",k===lang);
+});
+renderCart();
+}
+
+buttons.az.addEventListener("click",()=>setLang("az"));
+buttons.en.addEventListener("click",()=>setLang("en"));
+
+document.querySelectorAll(".add-btn").forEach(button=>{
+button.addEventListener("click",()=>{
+const product=button.closest(".product");
+const name=button.dataset.product;
+const size=product.querySelector(".size-choice").value;
+const color=product.querySelector(".color-choice").value;
+const existing=cart.find(item=>item.name===name&&item.size===size&&item.color===color);
+if(existing){existing.qty++;}
+else{cart.push({name,size,color,qty:1});}
+document.getElementById("cart").style.display="block";
+renderCart();
+document.getElementById("cart").scrollIntoView({behavior:"smooth"});
+});
+});
+
+function renderCart(){
+const area=document.getElementById("cart-items");
+area.innerHTML="";
+let total=0;
+cart.forEach((item,index)=>{
+total+=item.qty;
+const row=document.createElement("div");
+row.className="cart-item";
+const info=document.createElement("div");
+info.className="cart-item-info";
+const name=document.createElement("strong");
+name.textContent=item.name;
+const details=document.createElement("small");
+details.textContent=" • "+item.size+" • "+item.color;
+info.append(name,details);
+const qty=document.createElement("div");
+qty.className="qty";
+const minus=document.createElement("button");
+minus.textContent="−";
+minus.onclick=()=>changeQty(index,-1);
+const number=document.createElement("span");
+number.textContent=item.qty;
+const plus=document.createElement("button");
+plus.textContent="+";
+plus.onclick=()=>changeQty(index,1);
+qty.append(minus,number,plus);
+const remove=document.createElement("button");
+remove.className="remove-btn";
+remove.textContent=currentLang==="az"?"Sil":"Remove";
+remove.onclick=()=>{cart.splice(index,1);renderCart();};
+row.append(info,qty,remove);
+area.appendChild(row);
+});
+document.getElementById("cart-count").textContent=total;
+document.getElementById("cart").style.display=cart.length?"block":"none";
+}
+
+function changeQty(index,amount){
+cart[index].qty+=amount;
+if(cart[index].qty<=0)cart.splice(index,1);
+renderCart();
+}
+
+document.getElementById("checkout").addEventListener("click",()=>{
+if(!cart.length){
+alert(currentLang==="az"?"Səbət boşdur!":"Your cart is empty!");
+return;
+}
+const name=document.getElementById("customer-name").value.trim();
+const phone=document.getElementById("customer-phone").value.trim();
+const address=document.getElementById("customer-address").value.trim();
+if(!name||!phone||!address){
+alert(currentLang==="az"?"Zəhmət olmasa bütün məlumatları doldur.":"Please fill in all the details.");
+return;
+}
+let message=currentLang==="az"?"Salam KOVEX! Sifariş vermək istəyirəm.\n\n":"Hello KOVEX! I would like to place an order.\n\n";
+message+=(currentLang==="az"?"Ad: ":"Name: ")+name+"\n";
+message+=(currentLang==="az"?"Telefon: ":"Phone: ")+phone+"\n";
+message+=(currentLang==="az"?"Ünvan: ":"Address: ")+address+"\n\n";
+message+=currentLang==="az"?"Məhsullar:\n":"Products:\n";
+cart.forEach(item=>{
+message+="- "+item.name+" | "+item.size+" | "+item.color+" | x"+item.qty+"\n";
+});
+message+=currentLang==="az"?"\nZəhmət olmasa qiyməti və çatdırılma məlumatını təsdiqləyin.":"\nPlease confirm the price and delivery details.";
+const url="https://wa.me/994772517899?text="+encodeURIComponent(message);
+window.open(url,"_blank");
+});
+</script>
+</body>
+</html>
