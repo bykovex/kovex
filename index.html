@@ -78,6 +78,21 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
 
 <div class="products">
 <article class="product">
+
+<article class="product">
+  <div style="display:flex;gap:6px;overflow-x:auto;">
+    <img src="01379B05-5510-4D6E-9236-5EDD7A27048F.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
+    <img src="5B2D566C-871E-4656-AA95-4F475B221978.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
+    <img src="832E6591-A3F2-4FB2-BBB5-CA1CA24EB338.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
+  </div>
+  <h3>SMOG Relaxed Fit Sweatshirt</h3>
+  <p>Grey · M · Good condition · Made in Myanmar</p>
+  <p><strong>15 AZN</strong></p>
+  <input id="size4" value="M" readonly>
+  <input id="color4" value="Grey" readonly>
+  <button class="add" onclick="addToCart(4)">Səbətə əlavə et</button>
+</article>
+  
 <div class="product-art"><small>KX / 01</small><span>HOODIE</span></div>
 <h3>Oversized Hoodie</h3>
 <p data-az="Gündəlik streetwear görünüşü" data-en="Everyday streetwear look">Gündəlik streetwear görünüşü</p>
@@ -145,9 +160,10 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
 
 <script>
 const products={
-1:"Oversized Hoodie",
-2:"Core Sweatshirt",
-3:"Daily Tee"
+ 1:"Oversized Hoodie",
+ 2:"Core Sweatshirt",
+ 3:"Daily Tee",
+ 4:"SMOG Relaxed Fit Sweatshirt - 15 AZN"
 };
 let cart=[];
 let lang="az";
