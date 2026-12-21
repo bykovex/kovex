@@ -214,6 +214,7 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
     <p id="adminMessage"></p>
 
     <div id="adminProducts" hidden></div>
+    <div id="adminOrders"></div>
   </div>
 </section>
 
@@ -376,7 +377,7 @@ document.getElementById("customerAddress").placeholder=lang==="az"?"Ünvanınız
 renderCart();
 }
 
-function sendOrder(){
+async function sendOrder(){
 if(cart.length===0){
 alert(lang==="az"?"Səbət boşdur!":"Your cart is empty!");
 return;
@@ -406,7 +407,34 @@ message+=(lang==="az"?"Miqdar: ":"Quantity: ")+"x"+item.qty+"\n";
 message+=(lang==="az"?"Qiymət: ":"Price: ")+(price?price+" AZN":(lang==="az"?"Dəqiqləşdiriləcək":"To be confirmed"))+"\n\n";
 });
 
+
 const total=cart.reduce((sum,item)=>sum+(prices[item.id]||0)*item.qty,0);
+
+const orderItems = cart.map(item => ({
+  product_id: item.id,
+  name: products[item.id].replace(/ - \d+ AZN$/,""),
+  size: item.size,
+  color: item.color,
+  quantity: item.qty,
+  price: prices[item.id] || 0
+}));
+
+const { error: orderError } = await supabaseClient
+  .from("kovex_orders")
+  .insert([{
+    customer_name: name,
+    customer_phone: phone,
+    delivery_address: address,
+    items: orderItems,
+    total: total
+  }]);
+
+if(orderError){
+  alert("Sifarişi yadda saxlamaq mümkün olmadı. Yenidən cəhd et.");
+  console.error(orderError);
+  return;
+}
+
 
 message+=(lang==="az"?"ÜMUMİ MƏBLƏĞ: ":"TOTAL: ")+total+" AZN";
 message+="\n\n"+(lang==="az"?"Ad: ":"Name: ")+name;
@@ -455,7 +483,8 @@ async function adminLogin(){
   message.textContent = "Admin girişi uğurludur!";
   document.getElementById("adminProducts").hidden = false;
 
-  await loadAdminProducts();
+    await loadAdminProducts();
+  await loadAdminOrders();
 }
 
 async function loadAdminProducts(){
@@ -548,7 +577,7 @@ async function saveAdminProduct(id){
   }
 
   alert("Dəyişikliklər yadda saxlanıldı!");
-  await loadStock();
+    await loadStock();
   await loadAdminProducts();
 }
 
@@ -556,6 +585,79 @@ async function adminLogout(){
   await supabaseClient.auth.signOut();
   document.getElementById("adminProducts").hidden = true;
   document.getElementById("adminMessage").textContent = "Hesabdan çıxış edildi.";
+}
+
+async function loadAdminOrders(){
+  const container = document.getElementById("adminOrders");
+  container.textContent = "Sifarişlər yüklənir...";
+
+  const { data, error } = await supabaseClient
+    .from("kovex_orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if(error){
+    container.textContent = "Sifarişləri yükləmək mümkün olmadı: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "<h3>KOVEX SİFARİŞLƏRİ</h3>";
+
+  if(!data.length){
+    container.textContent = "Hələ sifariş yoxdur.";
+    return;
+  }
+
+  data.forEach(order => {
+    const box = document.createElement("div");
+    box.style.cssText = "border-top:1px solid #444;padding:18px 0;margin-top:15px";
+
+    const title = document.createElement("h3");
+    title.textContent = "Sifariş #" + order.id;
+
+    const details = document.createElement("p");
+    details.style.whiteSpace = "pre-line";
+    details.textContent =
+      "Müştəri: " + (order.customer_name || "") +
+      "\nTelefon: " + (order.customer_phone || "") +
+      "\nÜnvan: " + (order.delivery_address || "") +
+      "\nMəbləğ: " + order.total + " AZN" +
+      "\nTarix: " + new Date(order.created_at).toLocaleString("az-AZ");
+
+    const items = document.createElement("p");
+    items.textContent = "Məhsullar: " + JSON.stringify(order.items);
+
+    const status = document.createElement("select");
+
+    ["Yeni","Təsdiqləndi","Hazırlanır","Göndərildi","Tamamlandı","Ləğv edildi"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      status.append(option);
+    });
+
+    status.value = order.status;
+
+    const save = document.createElement("button");
+    save.className = "add";
+    save.textContent = "Statusu yadda saxla";
+    save.onclick = async () => {
+      const { error } = await supabaseClient
+        .from("kovex_orders")
+        .update({ status: status.value })
+        .eq("id", order.id);
+
+      if(error){
+        alert("Xəta: " + error.message);
+      } else {
+        alert("Sifariş statusu yeniləndi!");
+        await loadAdminOrders();
+      }
+    };
+
+    box.append(title, details, items, status, save);
+    container.append(box);
+  });
 }
 
 console.log("KOVEX Supabase connected");
