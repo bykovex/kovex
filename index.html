@@ -221,6 +221,9 @@ const prices={
 let cart=[];
 let lang="az";
 
+let stockById = {};
+let stockLoaded = false;
+
 try{cart=JSON.parse(localStorage.getItem("kovexCart")||"[]");}catch(e){cart=[];}
 
 function saveCart(){
@@ -228,19 +231,59 @@ try{localStorage.setItem("kovexCart",JSON.stringify(cart));}catch(e){}
 }
 
 function addToCart(id){
+
+if(id >= 4){
+  if(!stockLoaded){
+    alert("Stok məlumatı hələ yüklənməyib. Bir az gözlə.");
+    return;
+  }
+
+  const foundItem = cart.find(x => x.id === id);
+
+  const currentQty = foundItem ? foundItem.qty : 0;
+
+  if(!stockById[id] || currentQty >= stockById[id]){
+    alert("Bu məhsuldan kifayət qədər stok yoxdur!");
+    return;
+  }
+}
+
 const size=document.getElementById("size"+id).value;
 const color=document.getElementById("color"+id).value;
+
 const found=cart.find(x=>x.id===id&&x.size===size&&x.color===color);
+
 if(found){found.qty++;}
 else{cart.push({id,size,color,qty:1});}
+
 saveCart();
 renderCart();
+
 document.getElementById("cartSection").scrollIntoView({behavior:"smooth"});
 }
 
 function changeQty(index,amount){
-cart[index].qty+=amount;
-if(cart[index].qty<=0)cart.splice(index,1);
+
+const item = cart[index];
+
+if(amount > 0 && item.id >= 4){
+  if(!stockLoaded){
+    alert("Stok məlumatı hələ yüklənməyib!");
+    return;
+  }
+
+  if(item.qty >= (stockById[item.id] || 0)){
+    alert("Bu məhsuldan kifayət qədər stok yoxdur!");
+    return;
+  }
+}
+
+item.qty += amount;
+
+if(item.qty <= 0){
+  cart.splice(index,1);
+}
+
 saveCart();
 renderCart();
 }
@@ -370,6 +413,9 @@ async function loadStock(){
   }
 
   data.forEach(product => {
+    stockById[product.id] =
+      product.is_active ? product.stock : 0;
+
     const el = document.getElementById("stock" + product.id);
     if(!el) return;
 
@@ -381,6 +427,8 @@ async function loadStock(){
       el.style.color = "#ef4444";
     }
   });
+
+  stockLoaded = true;
 }
 
 loadStock(); 
