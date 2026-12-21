@@ -350,13 +350,12 @@ window.open("https://wa.me/994772517899?text="+encodeURIComponent(message),"_bla
 }
 const SUPABASE_URL = "https://lwrqcrmtlqyqfnkfckch.supabase.co";
 const SUPABASE_KEY = "sb_publishable_k92rLlWSEtGd_pSs8Y2T7A_w9hB6b-i";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-renderCart();
-</script>
-</body>
-</html>
-
-
+console.log("KOVEX Supabase connected");
 renderCart();
 </script>
 </body>
