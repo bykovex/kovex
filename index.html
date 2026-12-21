@@ -302,24 +302,46 @@ renderCart();
 }
 
 function sendOrder(){
-if(cart.length===0){alert(lang==="az"?"Səbət boşdur!":"Your cart is empty!");return;}
+if(cart.length===0){
+alert(lang==="az"?"Səbət boşdur!":"Your cart is empty!");
+return;
+}
+
 const name=document.getElementById("customerName").value.trim();
 const phone=document.getElementById("customerPhone").value.trim();
 const address=document.getElementById("customerAddress").value.trim();
+
 if(!name||!phone||!address){
 alert(lang==="az"?"Zəhmət olmasa bütün məlumatları doldurun.":"Please fill in all details.");
 return;
 }
-let message=(lang==="az"?"Salam! KOVEX-dən sifariş vermək istəyirəm.\n\n":"Hello! I would like to order from KOVEX.\n\n");
-message+=(lang==="az"?"Məhsullar:\n":"Products:\n");
+
+let message=lang==="az"
+?"Salam! KOVEX-dən sifariş vermək istəyirəm.\n\nMƏHSULLAR:\n"
+:"Hello! I would like to order from KOVEX.\n\nPRODUCTS:\n";
+
 cart.forEach(item=>{
-message+=products[item.id]+" | "+item.size+" | "+item.color+" | x"+item.qty+"\n";
+const productName=products[item.id].replace(/ - \d+ AZN$/,"");
+const price=prices[item.id];
+
+message+=productName+"\n";
+message+=(lang==="az"?"Ölçü: ":"Size: ")+item.size+"\n";
+message+=(lang==="az"?"Rəng: ":"Color: ")+item.color+"\n";
+message+=(lang==="az"?"Miqdar: ":"Quantity: ")+"x"+item.qty+"\n";
+message+=(lang==="az"?"Qiymət: ":"Price: ")+(price?price+" AZN":(lang==="az"?"Dəqiqləşdiriləcək":"To be confirmed"))+"\n\n";
 });
-message+="\n"+(lang==="az"?"Ad: ":"Name: ")+name;
+
+const total=cart.reduce((sum,item)=>sum+(prices[item.id]||0)*item.qty,0);
+
+message+=(lang==="az"?"ÜMUMİ MƏBLƏĞ: ":"TOTAL: ")+total+" AZN";
+message+="\n\n"+(lang==="az"?"Ad: ":"Name: ")+name;
 message+="\n"+(lang==="az"?"Telefon: ":"Phone: ")+phone;
 message+="\n"+(lang==="az"?"Ünvan: ":"Address: ")+address;
+
 window.open("https://wa.me/994772517899?text="+encodeURIComponent(message),"_blank");
 }
+
+
 
 renderCart();
 </script>
