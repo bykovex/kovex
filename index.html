@@ -12,7 +12,13 @@ body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-ser
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 header{padding:20px 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#080808ed;z-index:5}
-.logo{font-size:27px;font-weight:900;letter-spacing:5px;color:white;text-decoration:none}
+.logo img{
+  height:55px;
+  width:auto;
+  max-width:180px;
+  object-fit:contain;
+  display:block;
+}
 .header-right{display:flex;gap:10px;align-items:center}
 .lang,.cart-link{background:transparent;color:white;border:1px solid #444;padding:9px 12px;border-radius:5px}
 .hero{padding:75px 7% 65px;border-bottom:1px solid var(--line)}
@@ -49,13 +55,15 @@ select,input,textarea{width:100%;padding:12px;background:#090909;color:white;bor
 footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
 .whatsapp{position:fixed;bottom:18px;right:18px;background:#20c765;color:#071b0d;text-decoration:none;padding:14px 18px;border-radius:30px;font-weight:bold;z-index:8}
 @media(max-width:700px){.products{grid-template-columns:1fr 1fr}.product-art{height:160px}.hero{padding:60px 6%}.hero h1{letter-spacing:-3px}}
-@media(max-width:430px){.products{grid-template-columns:1fr}.product-art{height:210px}.section{padding:40px 5%}.logo{font-size:22px}}
+@media(max-width:430px){.products{grid-template-columns:1fr}.product-art{height:210px}.section{padding:40px 5%}.logo img{height:45px;max-width:145px}
 </style>
 </head>
 <body>
 
 <header>
-<a class="logo" href="#">KOVEX</a>
+<a class="logo" href="#">
+  <img src="kovex-logo.png" alt="KOVEX Logo">
+</a>
 <div class="header-right">
 <button class="lang" id="langBtn" onclick="toggleLang()">EN</button>
 <button class="cart-link" onclick="document.getElementById('cartSection').scrollIntoView({behavior:'smooth'})">
