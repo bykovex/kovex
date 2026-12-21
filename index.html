@@ -95,6 +95,7 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
   <h3>SMOG Relaxed Fit Sweatshirt</h3>
   <p>Grey · M · Good condition · Made in Myanmar</p>
   <p><strong>15 AZN</strong></p>
+  <p id="stock4">Stok yoxlanılır...</p>
   <input id="size4" value="M" readonly>
   <input id="color4" value="Grey" readonly>
   <button class="add" onclick="addToCart(4)">Səbətə əlavə et</button>
@@ -110,6 +111,7 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
   <p>Black / White · L/XL · Used</p>
   <p>Made in Turkey</p>
   <p><strong>18 AZN</strong></p>
+  <p id="stock5">Stok yoxlanılır...</p>
   <input id="size5" value="L/XL" readonly>
   <input id="color5" value="Black / White" readonly>
   <button class="add" onclick="addToCart(5)">Səbətə əlavə et</button>
@@ -125,6 +127,7 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
   <p>White · XL · Excellent condition</p>
   <p>LOOKING FOT MIRACLES · RI17/PROJECT · 1999</p>
   <p><strong>17 AZN</strong></p>
+  <p id="stock6">Stok yoxlanılır...</p>
   <input id="size6" value="XL" readonly>
   <input id="color6" value="White" readonly>
   <button class="add" onclick="addToCart(6)">Səbətə əlavə et</button>
@@ -356,6 +359,31 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("KOVEX Supabase connected");
+async function loadStock(){
+  const { data, error } = await supabaseClient
+    .from("kovex_products")
+    .select("id, stock, is_active");
+
+  if(error){
+    console.error("Stock error:", error);
+    return;
+  }
+
+  data.forEach(product => {
+    const el = document.getElementById("stock" + product.id);
+    if(!el) return;
+
+    if(product.stock > 0 && product.is_active){
+      el.textContent = "STOKDA VAR · " + product.stock + " ədəd";
+      el.style.color = "#22c55e";
+    } else {
+      el.textContent = "SATILIB";
+      el.style.color = "#ef4444";
+    }
+  });
+}
+
+loadStock(); 
 renderCart();
 </script>
 </body>
