@@ -729,7 +729,88 @@ async function loadAdminOrders(){
     container.append(box);
   });
 }
+async function loadDynamicProducts(){
 
+  const container = document.getElementById("dynamicProducts");
+
+  const { data, error } = await supabaseClient
+    .from("kovex_products")
+    .select("id, name, price, stock, is_active, image_url")
+    .gt("id", 6)
+    .eq("is_active", true)
+    .order("id");
+
+  if(error){
+    console.error("Yeni məhsullar yüklənmədi:", error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(product => {
+
+    const id = product.id;
+
+    products[id] = product.name;
+    prices[id] = Number(product.price);
+    stockById[id] = Number(product.stock);
+
+    const card = document.createElement("article");
+    card.className = "product";
+
+    if(product.image_url){
+      const img = document.createElement("img");
+      img.src = product.image_url;
+      img.alt = product.name;
+      img.style.cssText = "width:100%;height:210px;object-fit:contain;background:#222";
+      card.append(img);
+    } else {
+      const art = document.createElement("div");
+      art.className = "product-art";
+      const span = document.createElement("span");
+      span.textContent = "KOVEX";
+      art.append(span);
+      card.append(art);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+
+    const price = document.createElement("p");
+    price.textContent = product.price + " AZN";
+
+    const stock = document.createElement("p");
+    stock.textContent = product.stock > 0
+      ? "STOKDA VAR · " + product.stock + " ədəd"
+      : "SATILIB";
+
+    const size = document.createElement("select");
+    size.id = "size" + id;
+    ["S","M","L","XL","XXL"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      size.append(option);
+    });
+
+    const color = document.createElement("select");
+    color.id = "color" + id;
+    ["Black","White","Grey"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      color.append(option);
+    });
+
+    const button = document.createElement("button");
+    button.className = "add";
+    button.textContent = "Səbətə əlavə et";
+    button.onclick = () => addToCart(id);
+
+    card.append(title, price, stock, size, color, button);
+    container.append(card);
+  });
+}
 console.log("KOVEX Supabase connected");
 async function loadStock(){
   const { data, error } = await supabaseClient
@@ -768,7 +849,8 @@ async function loadStock(){
   renderCart();
 }
 
-loadStock(); 
+loadStock();
+loadDynamicProducts();
 renderCart();
 </script>
 </body>
