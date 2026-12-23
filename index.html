@@ -307,6 +307,36 @@ header {
     letter-spacing: 1px;
   }
 }
+
+/* KOVEX GRAFFITI TYPOGRAPHY */
+
+.hero h1 {
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(72px, 13vw, 140px);
+  font-weight: 900;
+  letter-spacing: -4px;
+  line-height: .78;
+  text-transform: uppercase;
+  transform: skew(-5deg);
+  text-shadow:
+    4px 4px 0 #292929,
+    7px 7px 0 #a6ff0033;
+}
+
+.hero h1 span {
+  color: #a6ff00;
+  -webkit-text-stroke: 1px #a6ff00;
+  text-shadow:
+    3px 3px 0 #567d00,
+    0 0 20px #a6ff0044;
+}
+
+@media(max-width:700px) {
+  .hero h1 {
+    font-size: clamp(65px, 15vw, 95px);
+    letter-spacing: -3px;
+  }
+}
   
 </style>
 </head>
