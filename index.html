@@ -620,6 +620,53 @@ body {
   body {
     animation: none;
   }
+}
+/* KOVEX BUTTON INTERACTION */
+
+button,
+.hero-cta,
+.product .add {
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .3s ease;
+}
+
+button:active,
+.hero-cta:active,
+.product .add:active {
+  transform: scale(.96);
+}
+
+.hero-cta::after,
+.product .add::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -100%;
+  width: 55%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ffffff88,
+    transparent
+  );
+  transform: rotate(20deg);
+  transition: left .6s ease;
+  pointer-events: none;
+}
+
+.hero-cta:hover::after,
+.product .add:hover::after {
+  left: 150%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .hero-cta,
+  .product .add {
+    transition: none;
+  }
 }  
 </style>
 </head>
