@@ -1149,7 +1149,18 @@ body.cart-open{overflow:hidden}
 
 </div>
 </section>
+<section class="section" id="favoritesSection">
+  <div class="section-top">
+    <h2>FAVORİTLƏRİM ♥</h2>
+    <span class="muted" id="favoriteCount">0 məhsul</span>
+  </div>
 
+  <div class="products" id="favoriteProducts"></div>
+
+  <p id="emptyFavorites" class="muted">
+    Hələ favoritlərə məhsul əlavə etməmisən.
+  </p>
+</section>
 <section class="cart-overlay" id="cartSection" hidden onclick="if(event.target===this) closeCart()">
 <div class="cart-drawer">  
 <div class="section-top">
@@ -1927,9 +1938,8 @@ function toggleCart(){
 function closeCart(){
  document.getElementById("cartSection").hidden=true;
  document.body.classList.remove("cart-open");
-}  
-let kovexFavorites = JSON.parse(localStorage.getItem("kovexFavorites") || "[]");
-
+} 
+let kovexFavorites = JSON.parse(localStorage.getItem("kovexFavorites") || "[]");  
 function toggleFavorite(id,button){
   id=String(id);
 
@@ -1940,15 +1950,24 @@ function toggleFavorite(id,button){
   }
 
   localStorage.setItem("kovexFavorites",JSON.stringify(kovexFavorites));
-  button.classList.toggle("active",kovexFavorites.includes(id));
-  button.textContent=kovexFavorites.includes(id)?"♥":"♡";
+
+  document.querySelectorAll(".favorite-btn").forEach(btn=>{
+    if(btn.dataset.productId===id){
+      btn.classList.toggle("active",kovexFavorites.includes(id));
+      btn.textContent=kovexFavorites.includes(id)?"♥":"♡";
+    }
+  });
+
+  renderFavorites();
 }
+
 function addFavoriteButton(card,id){
   if(card.querySelector(".favorite-btn")) return;
 
   const button=document.createElement("button");
   button.type="button";
   button.className="favorite-btn";
+  button.dataset.productId=String(id);
   button.textContent=kovexFavorites.includes(String(id))?"♥":"♡";
 
   if(kovexFavorites.includes(String(id))){
@@ -1973,7 +1992,62 @@ function loadFavoriteButtons(){
   });
 }
 
-loadFavoriteButtons();  
+function renderFavorites(){
+  const container=document.getElementById("favoriteProducts");
+  const count=document.getElementById("favoriteCount");
+  const empty=document.getElementById("emptyFavorites");
+
+  if(!container) return;
+
+  container.innerHTML="";
+
+  const favorites=kovexFavorites;
+
+  count.textContent=favorites.length+" məhsul";
+  empty.style.display=favorites.length?"none":"block";
+
+  favorites.forEach(id=>{
+    const original=document.querySelector(
+      '#products .product .add[onclick*="addToCart('+id+')"]'
+    )?.closest(".product");
+
+    if(!original) return;
+
+    const card=original.cloneNode(true);
+
+    const sizeCopy=card.querySelector('select[id^="size"],input[id^="size"]');
+    const colorCopy=card.querySelector('select[id^="color"],input[id^="color"]');
+
+    card.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
+
+    const oldHeart=card.querySelector(".favorite-btn");
+    if(oldHeart) oldHeart.remove();
+
+    addFavoriteButton(card,id);
+
+    const addButton=card.querySelector(".add");
+
+    if(addButton){
+      addButton.removeAttribute("onclick");
+
+      addButton.onclick=function(){
+        const originalSize=document.getElementById("size"+id);
+        const originalColor=document.getElementById("color"+id);
+
+        if(originalSize && sizeCopy) originalSize.value=sizeCopy.value;
+        if(originalColor && colorCopy) originalColor.value=colorCopy.value;
+
+        addToCart(Number(id));
+      };
+    }
+
+    container.append(card);
+  });
+}
+
+loadFavoriteButtons();
+renderFavorites();
+  
 let lightboxImages=[];
 let lightboxIndex=0;
 
