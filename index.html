@@ -998,7 +998,31 @@ body.cart-open{overflow:hidden}
   color:#ff3158;
   border-color:#ff3158;
   box-shadow:0 0 14px #ff315866;
-}  
+} 
+.search-box{
+  margin:20px 0;
+}
+
+.search-box input{
+  width:100%;
+  padding:15px 18px;
+  background:#121212;
+  border:1px solid #292929;
+  border-radius:12px;
+  color:#fff;
+  font-size:15px;
+  outline:none;
+  transition:.3s;
+}
+
+.search-box input:focus{
+  border-color:#a6ff00;
+  box-shadow:0 0 12px rgba(166,255,0,.15);
+}
+
+.search-box input::placeholder{
+  color:#888;
+} 
 </style>
 </head>
 <body>
@@ -1055,7 +1079,14 @@ body.cart-open{overflow:hidden}
   </div>
 </section>
 
-
+<div class="search-box">
+  <input
+    type="search"
+    id="productSearch"
+    placeholder="🔍 Məhsul axtar..."
+    oninput="searchProducts()"
+  >
+</div>
 <section class="section" id="products">
 <div class="section-top">
 <h2 data-az="Məhsullar" data-en="Products">Məhsullar</h2>
@@ -1235,6 +1266,14 @@ body.cart-open{overflow:hidden}
 <a class="whatsapp" href="https://wa.me/994772517899" target="_blank">WhatsApp</a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+function searchProducts(){
+  const query = document.getElementById("productSearch").value.toLowerCase().trim();
+
+document.querySelectorAll("#products .product")
+    const text = product.textContent.toLowerCase();
+    product.style.display = text.includes(query) ? "" : "none";
+  });
+}  
 const products={
  1:"Oversized Hoodie",
  2:"Core Sweatshirt",
