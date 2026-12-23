@@ -1269,11 +1269,11 @@ body.cart-open{overflow:hidden}
 function searchProducts(){
   const query = document.getElementById("productSearch").value.toLowerCase().trim();
 
-document.querySelectorAll("#products .product")
+  document.querySelectorAll("#products .product").forEach(product => {
     const text = product.textContent.toLowerCase();
     product.style.display = text.includes(query) ? "" : "none";
   });
-}  
+}
 const products={
  1:"Oversized Hoodie",
  2:"Core Sweatshirt",
