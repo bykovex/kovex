@@ -1310,7 +1310,10 @@ function addToCart(id){
       return;
     }
 
-    const available = Number((sizeStockById[id] || {})[size] || 0);
+    const sizeStock = sizeStockById[id] || {};
+const available = Object.keys(sizeStock).length > 0
+  ? Number(sizeStock[size] || 0)
+  : Number(stockById[id] || 0);
     const found = cart.find(x => x.id === id && x.size === size && x.color === color);
     const currentQty = found ? found.qty : 0;
 
@@ -1337,7 +1340,10 @@ function changeQty(index,amount){
       return;
     }
 
-    const available = Number((sizeStockById[item.id] || {})[item.size] || 0);
+    const sizeStock = sizeStockById[item.id] || {};
+const available = Object.keys(sizeStock).length > 0
+  ? Number(sizeStock[item.size] || 0)
+  : Number(stockById[item.id] || 0);
 
     if(item.qty >= available){
       alert("Bu ölçüdən kifayət qədər stok yoxdur!");
