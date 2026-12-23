@@ -217,6 +217,16 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
     <p id="adminMessage"></p>
 
     <div id="adminProducts" hidden></div>
+   <div id="adminStats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0;">
+  <div class="cart">
+    <p>Sifariş sayı</p>
+    <h2 id="adminOrderCount">0</h2>
+  </div>
+  <div class="cart">
+    <p>Ümumi satış</p>
+    <h2 id="adminSalesTotal">0 AZN</h2>
+  </div>
+</div>
     <div id="adminOrders"></div>
   </div>
 </section>
@@ -713,7 +723,15 @@ async function loadAdminOrders(){
     container.textContent = "Hələ sifariş yoxdur.";
     return;
   }
+  const validOrders = data.filter(order => order.status !== "Ləğv edildi");
 
+  const salesTotal = validOrders.reduce(
+    (sum, order) => sum + Number(order.total || 0),
+    0
+  );
+
+  document.getElementById("adminOrderCount").textContent = validOrders.length;
+  document.getElementById("adminSalesTotal").textContent = salesTotal.toFixed(2) + " AZN";
   data.forEach(order => {
     const box = document.createElement("div");
     box.style.cssText = "border-top:1px solid #444;padding:18px 0;margin-top:15px";
