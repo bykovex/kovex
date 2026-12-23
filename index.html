@@ -337,6 +337,112 @@ header {
     letter-spacing: -3px;
   }
 }
+
+/* KOVEX PREMIUM PRODUCT CARDS */
+
+.products {
+  gap: 22px;
+}
+
+.product {
+  background: linear-gradient(145deg, #151515, #090909);
+  border: 1px solid #303030;
+  border-radius: 4px;
+  padding: 12px;
+  overflow: hidden;
+  transition: border-color .3s, transform .3s;
+}
+
+.product:hover {
+  border-color: #a6ff00;
+  transform: translateY(-4px);
+}
+
+.product > div:first-child {
+  background: #101010;
+  border: 1px solid #252525;
+  position: relative;
+}
+
+.product > div:first-child img {
+  background: #101010 !important;
+  padding: 8px;
+}
+
+.product-art {
+  height: 240px;
+  background:
+    radial-gradient(circle at center, #293b0b, #101010 65%) !important;
+}
+
+.product-art span {
+  color: #a6ff00 !important;
+  font-size: 42px;
+  text-shadow: 0 0 20px #a6ff0044;
+}
+
+.product h3 {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -.4px;
+  text-transform: uppercase;
+  margin: 19px 0 9px;
+}
+
+.product p {
+  line-height: 1.6;
+}
+
+.product strong {
+  color: #a6ff00;
+  font-size: 19px;
+}
+
+.product input,
+.product select {
+  background: #090909;
+  border: 1px solid #393939;
+  border-radius: 3px;
+}
+
+.product .add {
+  background: #a6ff00;
+  color: #080808;
+  border-radius: 3px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  transition: .2s;
+}
+
+.product .add:active {
+  background: white;
+  transform: scale(.98);
+}
+
+@media(max-width:700px) {
+  .products {
+    gap: 12px;
+  }
+
+  .product {
+    padding: 9px;
+  }
+
+  .product h3 {
+    font-size: 14px;
+  }
+
+  .product > div:first-child img {
+    height: 190px !important;
+  }
+}
+
+@media(max-width:430px) {
+  .product > div:first-child img {
+    height: 230px !important;
+  }
+}
   
 </style>
 </head>
