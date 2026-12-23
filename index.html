@@ -978,6 +978,26 @@ body.cart-open{overflow:hidden}
 .lightbox-next{
   right:15px;
   top:50%;
+}
+.favorite-btn{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:1px solid #444;
+  background:#111;
+  color:#aaa;
+  font-size:22px;
+  cursor:pointer;
+  z-index:5;
+  transition:.25s;
+}
+.favorite-btn.active{
+  color:#ff3158;
+  border-color:#ff3158;
+  box-shadow:0 0 14px #ff315866;
 }  
 </style>
 </head>
@@ -1908,6 +1928,52 @@ function closeCart(){
  document.getElementById("cartSection").hidden=true;
  document.body.classList.remove("cart-open");
 }  
+let kovexFavorites = JSON.parse(localStorage.getItem("kovexFavorites") || "[]");
+
+function toggleFavorite(id,button){
+  id=String(id);
+
+  if(kovexFavorites.includes(id)){
+    kovexFavorites=kovexFavorites.filter(item=>item!==id);
+  }else{
+    kovexFavorites.push(id);
+  }
+
+  localStorage.setItem("kovexFavorites",JSON.stringify(kovexFavorites));
+  button.classList.toggle("active",kovexFavorites.includes(id));
+  button.textContent=kovexFavorites.includes(id)?"♥":"♡";
+}
+function addFavoriteButton(card,id){
+  if(card.querySelector(".favorite-btn")) return;
+
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="favorite-btn";
+  button.textContent=kovexFavorites.includes(String(id))?"♥":"♡";
+
+  if(kovexFavorites.includes(String(id))){
+    button.classList.add("active");
+  }
+
+  button.onclick=function(event){
+    event.stopPropagation();
+    toggleFavorite(id,button);
+  };
+
+  card.append(button);
+}
+
+function loadFavoriteButtons(){
+  document.querySelectorAll("#products .product").forEach(card=>{
+    const addButton=card.querySelector(".add");
+    if(!addButton) return;
+
+    const match=addButton.getAttribute("onclick")?.match(/addToCart\((\d+)\)/);
+    if(match) addFavoriteButton(card,match[1]);
+  });
+}
+
+loadFavoriteButtons();  
 let lightboxImages=[];
 let lightboxIndex=0;
 
