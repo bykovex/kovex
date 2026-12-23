@@ -707,6 +707,71 @@ button:active,
 }
 
 body.cart-open{overflow:hidden}  
+.cart-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:16px;
+  margin-bottom:12px;
+  background:#121212;
+  border:1px solid #292929;
+  border-radius:10px;
+  transition:border-color .25s,transform .25s;
+}
+
+.cart-item:hover{
+  border-color:#a6ff00;
+  transform:translateX(-3px);
+}
+
+.cart-item strong{
+  color:#fff;
+  font-size:15px;
+}
+
+.cart-item small{
+  color:#999;
+}
+
+.cart-item .qty{
+  color:#a6ff00;
+  font-weight:700;
+}
+
+.cart-item .remove{
+  color:#ff5555;
+}
+.cart-bottom{
+  background:#101010;
+  border:1px solid #a6ff00;
+  border-radius:12px;
+  padding:18px;
+  margin-top:20px;
+  box-shadow:0 0 18px #a6ff0018;
+}
+
+.cart-bottom strong,
+.cart-bottom .total{
+  color:#a6ff00;
+}
+
+.cart-bottom button{
+  width:100%;
+  margin-top:14px;
+  background:#a6ff00;
+  color:#080808;
+  font-weight:900;
+  border:0;
+  border-radius:7px;
+  padding:15px;
+  transition:.25s;
+}
+
+.cart-bottom button:hover{
+  box-shadow:0 0 22px #a6ff0080;
+  transform:translateY(-2px);
+}  
 </style>
 </head>
 <body>
