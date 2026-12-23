@@ -668,6 +668,45 @@ button:active,
     transition: none;
   }
 }  
+#cartSection[hidden]{display:none!important}
+
+#cartSection.cart-overlay:not([hidden]){
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:flex;
+  justify-content:flex-end;
+  background:rgba(0,0,0,.72);
+  padding:0;
+}
+
+.cart-drawer{
+  width:min(100%,480px);
+  height:100%;
+  overflow-y:auto;
+  background:#090909;
+  border-left:1px solid #333;
+  padding:28px 22px 40px;
+  box-shadow:-15px 0 45px #000a;
+  animation:cartSlideIn .3s ease both;
+}
+
+@keyframes cartSlideIn{
+  from{transform:translateX(100%)}
+  to{transform:translateX(0)}
+}
+
+.cart-close{
+  background:#191919;
+  color:white;
+  border:1px solid #444;
+  font-size:25px;
+  width:40px;
+  height:40px;
+  border-radius:5px;
+}
+
+body.cart-open{overflow:hidden}  
 </style>
 </head>
 <body>
@@ -726,9 +765,7 @@ button:active,
 
 
 <section class="section" id="products">
-<div class="cart-drawer">  
 <div class="section-top">
-<button type="button" class="cart-close" onclick="closeCart()">×</button>  
 <h2 data-az="Məhsullar" data-en="Products">Məhsullar</h2>
 <span class="muted">01 — 06</span>
 </div>
@@ -822,7 +859,9 @@ button:active,
 </section>
 
 <section class="cart-overlay" id="cartSection" hidden onclick="if(event.target===this) closeCart()">
+<div class="cart-drawer">  
 <div class="section-top">
+<button type="button" class="cart-close" onclick="closeCart()">×</button>
 <h2 data-az="Səbətim" data-en="My cart">Səbətim</h2>
 <span class="muted" data-az="SİFARİŞİNİZ" data-en="YOUR ORDER">SİFARİŞİNİZ</span>
 </div>
@@ -1587,6 +1626,16 @@ async function loadStock(){
 loadStock();
 loadDynamicProducts();
 renderCart();
+function toggleCart(){
+ const section=document.getElementById("cartSection");
+ section.hidden=!section.hidden;
+ document.body.classList.toggle("cart-open",!section.hidden);
+}
+
+function closeCart(){
+ document.getElementById("cartSection").hidden=true;
+ document.body.classList.remove("cart-open");
+}  
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
