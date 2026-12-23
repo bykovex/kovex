@@ -587,6 +587,39 @@ header {
 
 .product:active {
   transform: scale(.98);
+} 
+/* KOVEX MOVING NEON BACKGROUND */
+
+body {
+  background-color: #080808;
+  background-image:
+    radial-gradient(
+      ellipse at 15% 25%,
+      #a6ff0018 0%,
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 85% 65%,
+      #a6ff0012 0%,
+      transparent 35%
+    );
+  background-size: 180% 180%;
+  animation: kovexBackground 14s ease-in-out infinite alternate;
+}
+
+@keyframes kovexBackground {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    animation: none;
+  }
 }  
 </style>
 </head>
