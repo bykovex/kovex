@@ -137,6 +137,176 @@ header {
     letter-spacing: -5px;
   }
 }
+
+/* KOVEX NEW HERO DESIGN */
+
+:root {
+  --green: #a6ff00;
+}
+
+.hero {
+  min-height: 570px;
+  padding: 75px 7% 25px;
+  background:
+    radial-gradient(ellipse at 80% 45%, #24330b 0%, transparent 35%),
+    linear-gradient(120deg, #050505, #101010 65%, #080808);
+  border-bottom: 1px solid #292929;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  flex: 1;
+}
+
+.hero-copy {
+  max-width: 650px;
+}
+
+.hero-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--green);
+  margin-right: 9px;
+}
+
+.hero h1 {
+  font-size: clamp(65px, 11vw, 125px);
+  line-height: .85;
+  letter-spacing: -8px;
+  font-weight: 900;
+  margin: 35px 0 25px;
+}
+
+.hero h1 span {
+  color: var(--green);
+  text-shadow: 0 0 35px #a6ff0033;
+}
+
+.hero p {
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 370px;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 25px;
+  margin-top: 22px;
+  padding: 15px 20px;
+  background: var(--green);
+  color: #080808;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  border-radius: 3px;
+}
+
+.hero-cta span:last-child {
+  font-size: 19px;
+}
+
+.hero-side {
+  width: 240px;
+  height: 240px;
+  border: 1px solid #ffffff25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transform: rotate(5deg);
+  background: #ffffff05;
+}
+
+.hero-mark {
+  font-size: 100px;
+  font-weight: 900;
+  letter-spacing: -12px;
+}
+
+.hero-mark span {
+  color: var(--green);
+}
+
+.hero-side-text,
+.hero-side-number {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #999;
+}
+
+.hero-side-number {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+}
+
+.hero-bottom {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff25;
+  padding-top: 17px;
+  margin-top: 35px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #888;
+}
+
+@media(max-width:700px) {
+  .hero {
+    min-height: 570px;
+    padding: 65px 6% 22px;
+  }
+
+  .hero-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(65px, 15vw, 90px);
+    letter-spacing: -5px;
+  }
+
+  .hero-side {
+    width: 125px;
+    height: 125px;
+    align-self: flex-end;
+    margin-top: -10px;
+  }
+
+  .hero-mark {
+    font-size: 55px;
+    letter-spacing: -7px;
+  }
+
+  .hero-side-text {
+    font-size: 6px;
+    letter-spacing: 1px;
+  }
+
+  .hero-side-number {
+    font-size: 6px;
+  }
+
+  .hero-bottom {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+}
   
 </style>
 </head>
@@ -154,11 +324,46 @@ header {
 </div>
 </header>
 
+
 <section class="hero">
-<div class="eyebrow">KOVEX / STREETWEAR</div>
-<h1>OWN<br>YOUR<br>STYLE.</h1>
-<p data-az="Küçə stilini öz qaydalarınla yaşa. KOVEX — gündəlik geyimdə fərqli görünüş." data-en="Live street style by your own rules. KOVEX — a different look for everyday wear.">Küçə stilini öz qaydalarınla yaşa. KOVEX — gündəlik geyimdə fərqli görünüş.</p>
+  <div class="hero-inner">
+
+    <div class="hero-copy">
+      <div class="eyebrow">
+        <span class="hero-dot"></span>
+        KOVEX / STREETWEAR / 2026
+      </div>
+
+      <h1>
+        NOT JUST<br>
+        <span>STYLE.</span>
+      </h1>
+
+      <p
+        data-az="Sadəcə geyim deyil. Öz stilin, öz qaydaların. KOVEX ilə fərqlən."
+        data-en="More than clothing. Your style, your rules. Stand out with KOVEX."
+      >Sadəcə geyim deyil. Öz stilin, öz qaydaların. KOVEX ilə fərqlən.</p>
+
+      <a href="#products" class="hero-cta">
+        <span data-az="KOLLEKSİYAYA BAX" data-en="EXPLORE COLLECTION">KOLLEKSİYAYA BAX</span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div class="hero-side">
+      <div class="hero-mark">K<span>X</span>.</div>
+      <div class="hero-side-text">OWN YOUR IDENTITY</div>
+      <div class="hero-side-number">001 / AZ</div>
+    </div>
+
+  </div>
+
+  <div class="hero-bottom">
+    <span>INDEPENDENT STREETWEAR</span>
+    <span>BAKU · AZERBAIJAN</span>
+  </div>
 </section>
+
 
 <section class="section" id="products">
 <div class="section-top">
