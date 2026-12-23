@@ -540,6 +540,25 @@ header {
     transform: none;
     transition: none;
   }
+}
+/* KOVEX LOGO GLOW EFFECT */
+
+.logo img {
+  animation: kovexLogoGlow 3s ease-in-out infinite;
+  transition: transform .3s ease;
+}
+
+.logo:hover img {
+  transform: scale(1.07);
+}
+
+@keyframes kovexLogoGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px #a6ff0033);
+  }
+  50% {
+    filter: drop-shadow(0 0 9px #a6ff0088);
+  }
 }  
 </style>
 </head>
