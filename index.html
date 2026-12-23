@@ -1106,7 +1106,7 @@ body.cart-open{overflow:hidden}
  <p><strong id="price4">15 AZN</strong></p>
   <p id="stock4">Stok yoxlanılır...</p>
   <input id="size4" value="M" readonly>
-  <input id="color4" value="Grey" readonly>
+  <select id="size4"></select>
   <button class="add" onclick="addToCart(4)">Səbətə əlavə et</button>
 </article>
   
@@ -1121,7 +1121,7 @@ body.cart-open{overflow:hidden}
   <p>Made in Turkey</p>
   <p><strong id="price5">18 AZN</strong></p>
   <p id="stock5">Stok yoxlanılır...</p>
-  <input id="size5" value="L/XL" readonly>
+  <select id="size5"></select>
   <input id="color5" value="Black / White" readonly>
   <button class="add" onclick="addToCart(5)">Səbətə əlavə et</button>
 </article>
@@ -1137,7 +1137,7 @@ body.cart-open{overflow:hidden}
   <p>LOOKING FOT MIRACLES · RI17/PROJECT · 1999</p>
   <p><strong id="price6">17 AZN</strong></p>
   <p id="stock6">Stok yoxlanılır...</p>
-  <input id="size6" value="XL" readonly>
+  <select id="size6"></select>
   <input id="color6" value="White" readonly>
   <button class="add" onclick="addToCart(6)">Səbətə əlavə et</button>
 </article>
@@ -1988,6 +1988,26 @@ const sizeStock = product.size_stock || {};
   });
 }
 console.log("KOVEX Supabase connected");
+ function updateFixedProductSizes(id){
+  const select = document.getElementById("size" + id);
+  if(!select) return;
+
+  const sizes = sizeStockById[id] || {};
+  select.innerHTML = "";
+
+  ["S","M","L","XL","XXL","L/XL"].forEach(size => {
+    const quantity = Number(sizes[size] || 0);
+    const option = document.createElement("option");
+
+    option.value = size;
+    option.textContent = quantity > 0
+      ? size + " · " + quantity + " ədəd"
+      : size + " — STOKDA YOXDUR";
+
+    option.disabled = quantity <= 0;
+    select.append(option);
+  });
+} 
 async function loadStock(){
   const { data, error } = await supabaseClient
     .from("kovex_products")
@@ -2009,6 +2029,9 @@ async function loadStock(){
     stockById[product.id] =
       product.is_active ? product.stock : 0;
     sizeStockById[product.id] = product.size_stock || {};
+    if(product.id >= 4 && product.id <= 6){
+  updateFixedProductSizes(product.id);
+}
 
     const el = document.getElementById("stock" + product.id);
     if(!el) return;
