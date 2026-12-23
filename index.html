@@ -512,6 +512,34 @@ header {
   .product .add {
     animation: none;
   }
+}
+/* KOVEX SCROLL REVEAL */
+
+.product.scroll-reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition:
+    opacity .7s ease,
+    transform .7s ease,
+    border-color .3s,
+    box-shadow .3s;
+}
+
+.product.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.product.scroll-reveal.is-visible:hover {
+  transform: translateY(-7px) scale(1.015);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product.scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }  
 </style>
 </head>
