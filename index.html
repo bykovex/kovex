@@ -443,7 +443,76 @@ header {
     height: 230px !important;
   }
 }
-  
+/* KOVEX NEON EFFECTS */
+
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: 0 0 5px #a6ff0033, 0 0 12px #a6ff0011;
+  }
+  50% {
+    box-shadow: 0 0 12px #a6ff0088, 0 0 28px #a6ff0044;
+  }
+}
+
+/* Hero başlığının hərəkəti */
+.hero h1 {
+  animation: titleEnter 1s ease-out both;
+}
+
+@keyframes titleEnter {
+  from {
+    opacity: 0;
+    transform: translateY(25px) skew(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) skew(-5deg);
+  }
+}
+
+/* Yaşıl düymələr */
+.hero-cta,
+.product .add {
+  animation: neonPulse 3s infinite;
+  transition: .3s ease;
+}
+
+.hero-cta:hover,
+.product .add:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 18px #a6ff00, 0 0 35px #a6ff0066;
+}
+
+/* Məhsul kartları */
+.product {
+  transition: transform .35s ease, border-color .35s ease,
+              box-shadow .35s ease;
+}
+
+.product:hover {
+  transform: translateY(-7px) scale(1.015);
+  border-color: #a6ff00;
+  box-shadow: 0 8px 30px #a6ff0022;
+}
+
+/* WhatsApp düyməsi */
+.whatsapp {
+  transition: .3s ease;
+}
+
+.whatsapp:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 20px #20c76588;
+}
+
+/* Hərəkətə həssas istifadəçilər üçün */
+@media (prefers-reduced-motion: reduce) {
+  .hero h1,
+  .hero-cta,
+  .product .add {
+    animation: none;
+  }
+}  
 </style>
 </head>
 <body>
