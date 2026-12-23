@@ -226,6 +226,10 @@ footer{padding:30px 6%;border-top:1px solid var(--line);color:var(--muted);font-
     <p>Ümumi satış</p>
     <h2 id="adminSalesTotal">0 AZN</h2>
   </div>
+ <div class="cart">
+  <p>Ən çox satılan məhsul</p>
+  <h2 id="adminTopProduct">Hələ satış yoxdur</h2>
+</div>    
 </div>
     <div id="adminOrders"></div>
   </div>
@@ -732,6 +736,34 @@ async function loadAdminOrders(){
 
   document.getElementById("adminOrderCount").textContent = validOrders.length;
   document.getElementById("adminSalesTotal").textContent = salesTotal.toFixed(2) + " AZN";
+  const productSales = {};
+
+validOrders.forEach(order => {
+  let items = order.items;
+
+  if (typeof items === "string") {
+    try {
+      items = JSON.parse(items);
+    } catch {
+      return;
+    }
+  }
+
+  if (!Array.isArray(items)) return;
+
+  items.forEach(item => {
+    const name = item.name || item.title || item.product_name || "Naməlum məhsul";
+    const quantity = Number(item.quantity || item.qty || 1);
+
+    productSales[name] = (productSales[name] || 0) + quantity;
+  });
+});
+
+const topProduct = Object.entries(productSales)
+  .sort((a, b) => b[1] - a[1])[0];
+
+document.getElementById("adminTopProduct").textContent =
+  topProduct ? topProduct[0] + " (" + topProduct[1] + " satış)" : "Hələ satış yoxdur";
   data.forEach(order => {
     const box = document.createElement("div");
     box.style.cssText = "border-top:1px solid #444;padding:18px 0;margin-top:15px";
