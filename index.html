@@ -929,6 +929,55 @@ body.cart-open{overflow:hidden}
 
 .product-card:hover h3{
   color:#a6ff00;
+}
+.kovex-lightbox{
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  background:rgba(0,0,0,.96);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:55px 15px;
+}
+
+.kovex-lightbox.active{
+  display:flex;
+}
+
+.kovex-lightbox img{
+  max-width:100%;
+  max-height:80vh;
+  object-fit:contain;
+  border-radius:8px;
+}
+
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next{
+  position:absolute;
+  background:#171717;
+  color:#a6ff00;
+  border:1px solid #a6ff00;
+  border-radius:50%;
+  width:44px;
+  height:44px;
+  font-size:25px;
+}
+
+.lightbox-close{
+  top:20px;
+  right:20px;
+}
+
+.lightbox-prev{
+  left:15px;
+  top:50%;
+}
+
+.lightbox-next{
+  right:15px;
+  top:50%;
 }  
 </style>
 </head>
@@ -1859,6 +1908,42 @@ function closeCart(){
  document.getElementById("cartSection").hidden=true;
  document.body.classList.remove("cart-open");
 }  
+let lightboxImages=[];
+let lightboxIndex=0;
+
+function openLightbox(images,index){
+  lightboxImages=images;
+  lightboxIndex=index;
+  updateLightbox();
+  document.getElementById("kovexLightbox").classList.add("active");
+}
+
+function updateLightbox(){
+  document.getElementById("lightboxImage").src=lightboxImages[lightboxIndex];
+}
+
+function changeLightbox(direction){
+  lightboxIndex=(lightboxIndex+direction+lightboxImages.length)%lightboxImages.length;
+  updateLightbox();
+}
+
+function closeLightbox(){
+  document.getElementById("kovexLightbox").classList.remove("active");
+} 
+document.getElementById("products").addEventListener("click",function(event){
+  const image=event.target.closest("img");
+  if(!image) return;
+
+  const card=image.closest(".product");
+  if(!card) return;
+
+  const images=Array.from(card.querySelectorAll("img"))
+    .map(img=>img.src);
+
+  const index=images.indexOf(image.src);
+
+  openLightbox(images,index);
+});  
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -1905,5 +1990,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>  
+<div class="kovex-lightbox" id="kovexLightbox" onclick="if(event.target===this) closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <button class="lightbox-prev" onclick="changeLightbox(-1)">‹</button>
+  <img id="lightboxImage" src="" alt="KOVEX Product">
+  <button class="lightbox-next" onclick="changeLightbox(1)">›</button>
+</div>  
 </body>
 </html>
