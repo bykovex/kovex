@@ -1628,10 +1628,7 @@ image.accept = "image/*";
     stock.value = product.stock;
 const sizeInputs = {};
 
-const availableSizes = product.id === 4 ? ["M"] :
-                       product.id === 5 ? ["L/XL"] :
-                       product.id === 6 ? ["XL"] :
-                       ["S","M","L","XL","XXL"];
+const availableSizes = ["S","M","L","XL","XXL","L/XL"];
 
 availableSizes.forEach(size => {
   const input = document.createElement("input");
