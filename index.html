@@ -1930,6 +1930,34 @@ function changeLightbox(direction){
 function closeLightbox(){
   document.getElementById("kovexLightbox").classList.remove("active");
 } 
+document.addEventListener("keydown",function(event){
+  const lightbox=document.getElementById("kovexLightbox");
+
+  if(!lightbox.classList.contains("active")) return;
+
+  if(event.key==="ArrowRight") changeLightbox(1);
+  if(event.key==="ArrowLeft") changeLightbox(-1);
+  if(event.key==="Escape") closeLightbox();
+});
+let touchStartX = 0;
+
+document.addEventListener("touchstart",function(event){
+  if(event.target.closest("#kovexLightbox")){
+    touchStartX=event.touches[0].clientX;
+  }
+},{passive:true});
+
+document.addEventListener("touchend",function(event){
+  if(!document.getElementById("kovexLightbox").classList.contains("active")) return;
+
+  const touchEndX=event.changedTouches[0].clientX;
+  const difference=touchEndX-touchStartX;
+
+  if(Math.abs(difference)<50) return;
+
+  if(difference<0) changeLightbox(1);
+  else changeLightbox(-1);
+},{passive:true});  
 document.getElementById("products").addEventListener("click",function(event){
   const image=event.target.closest("img");
   if(!image) return;
