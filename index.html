@@ -1023,6 +1023,97 @@ body.cart-open{overflow:hidden}
 .search-box input::placeholder{
   color:#888;
 } 
+/* KOVEX CINEMATIC HERO */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 650px;
+  background: #050505;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(90deg,
+      rgba(0,0,0,.92) 0%,
+      rgba(0,0,0,.65) 42%,
+      rgba(0,0,0,.12) 100%
+    ),
+    url("1AD7C173-A842-4E81-A1E3-2D97C34CD1DC.png")
+    center 42% / cover no-repeat;
+  animation: kovexHeroZoom 18s ease-in-out infinite alternate;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 78% 65%,
+      rgba(166,255,0,.22), transparent 38%),
+    radial-gradient(ellipse at 65% 20%,
+      rgba(166,255,0,.12), transparent 35%),
+    linear-gradient(0deg,
+      rgba(0,0,0,.65), transparent 45%);
+  animation: kovexSmoke 8s ease-in-out infinite alternate;
+}
+
+.hero-inner,
+.hero-bottom {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-copy {
+  text-shadow: 0 3px 20px #000;
+}
+
+@keyframes kovexHeroZoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+
+@keyframes kovexSmoke {
+  from {
+    opacity: .55;
+    background-position: 0% 50%;
+  }
+  to {
+    opacity: 1;
+    background-position: 100% 50%;
+  }
+}
+
+@media(max-width:700px) {
+  .hero {
+    min-height: 620px;
+  }
+
+  .hero::before {
+    background-position: 58% center;
+  }
+
+  .hero::before {
+    animation-duration: 24s;
+  }
+
+  .hero h1 {
+    text-shadow: 3px 3px 0 #111, 0 0 25px #000;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .hero::before,
+  .hero::after {
+    animation: none;
+  }
+}  
 </style>
 </head>
 <body>
