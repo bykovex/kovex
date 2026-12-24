@@ -1214,7 +1214,7 @@ body.cart-open{overflow:hidden}
   <button class="add" onclick="addToCart(4)">Səbətə əlavə et</button>
 </article>
   
-<article class="product">
+<article class="product" id="product4">
   <div style="display:flex;gap:6px;overflow-x:auto;">
     <img src="573F5115-4AC9-4ED8-8A61-63A0B8D8D476.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
     <img src="527B553A-1FDF-4B8E-8EA5-63352E8BB93A.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
@@ -1230,7 +1230,7 @@ body.cart-open{overflow:hidden}
   <button class="add" onclick="addToCart(5)">Səbətə əlavə et</button>
 </article>
 
-<article class="product">
+<article class="product" id="product6">
   <div style="display:flex;gap:6px;overflow-x:auto;">
     <img src="E21ECE09-0C27-43C1-817B-177E0FB3EBAA.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
     <img src="330641B4-4306-481F-B6B0-C4999641A693.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
@@ -1760,11 +1760,18 @@ availableSizes.forEach(size => {
     save.className = "add";
     save.textContent = "Dəyişiklikləri yadda saxla";
     save.onclick = () => saveAdminProduct(product.id);
+    const remove = document.createElement("button");
+remove.className = "add";
+remove.textContent = "🗑 Məhsulu sil";
+remove.style.background = "#b91c1c";
+remove.style.color = "white";
+remove.style.marginTop = "8px";
+remove.onclick = () => deleteAdminProduct(product.id, product.name);
 
     box.append(
   title, priceLabel, price, stockLabel, stock,
   ...Object.values(sizeInputs),
-  activeLabel, save
+  activeLabel, save, remove
 );
     container.append(box);
   });
@@ -1886,6 +1893,41 @@ async function saveAdminProduct(id){
     await loadStock();
   await loadAdminProducts();
 }
+
+async function deleteAdminProduct(id, name){
+  const confirmed = confirm(
+    '"' + name + '" məhsulunu tamamilə silmək istəyirsən? Bu əməliyyat geri qaytarılmır.'
+  );
+
+  if(!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("kovex_products")
+    .delete()
+    .eq("id", id);
+
+  if(error){
+    alert("Məhsulu silmək mümkün olmadı: " + error.message);
+    return;
+  }
+
+  cart = cart.filter(item => Number(item.id) !== Number(id));
+  delete products[id];
+  delete prices[id];
+  delete stockById[id];
+  delete sizeStockById[id];
+
+  saveCart();
+  renderCart();
+
+  const fixedCard = document.getElementById("product" + id);
+  if(fixedCard) fixedCard.remove();
+
+  alert("Məhsul uğurla silindi!");
+  await loadStock();
+  await loadDynamicProducts();
+  await loadAdminProducts();
+}  
 
 async function adminLogout(){
   await supabaseClient.auth.signOut();
@@ -2029,6 +2071,7 @@ async function loadDynamicProducts(){
 
     const card = document.createElement("article");
     card.className = "product";
+    card.id = "product" + id;
 
     if(product.image_url){
       const img = document.createElement("img");
@@ -2121,6 +2164,16 @@ async function loadStock(){
     console.error("Stock error:", error);
     return;
   }
+  [4,5,6].forEach(id => {
+  const card = document.getElementById("product" + id);
+  if(!card) return;
+
+  const existsAndActive = data.some(product =>
+    Number(product.id) === id && product.is_active
+  );
+
+  card.hidden = !existsAndActive;
+});
 
   data.forEach(product => {
     prices[product.id] = Number(product.price);
