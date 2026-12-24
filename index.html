@@ -2155,6 +2155,134 @@ console.log("KOVEX Supabase connected");
     select.append(option);
   });
 } 
+async function submitProductReview(productId, section) {
+  const name = section.querySelector(".review-name").value.trim();
+  const rating = Number(section.querySelector(".review-rating").value);
+  const comment = section.querySelector(".review-comment").value.trim();
+
+  if (!name || !comment) {
+    alert("Adını və rəyini daxil et.");
+    return;
+  }
+
+  if (rating < 1 || rating > 5) {
+    alert("1–5 ulduz arasında seçim et.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("kovex_reviews")
+    .insert([{
+      product_id: productId,
+      customer_name: name,
+      rating: rating,
+      comment: comment,
+      is_approved: false
+    }]);
+
+  if (error) {
+    console.error(error);
+    alert("Rəy göndərilmədi. Yenidən yoxla.");
+    return;
+  }
+
+  section.querySelector(".review-name").value = "";
+  section.querySelector(".review-comment").value = "";
+
+  alert("Rəy göndərildi! Admin təsdiqindən sonra görünəcək.");
+}  
+async function loadProductReviews(productId, section) {
+  const container = section.querySelector(".approved-reviews");
+
+  const { data, error } = await supabaseClient
+    .from("kovex_reviews")
+    .select("customer_name, rating, comment, created_at")
+    .eq("product_id", productId)
+    .eq("is_approved", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Rəyləri yükləmək mümkün olmadı.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "Hələ təsdiqlənmiş rəy yoxdur.";
+    return;
+  }
+
+  data.forEach(review => {
+    const item = document.createElement("div");
+    item.style.cssText = "padding:10px 0;border-bottom:1px solid #292929;";
+
+    const stars = document.createElement("div");
+    stars.style.color = "#f5c542";
+    stars.textContent = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+
+    const name = document.createElement("strong");
+    name.textContent = review.customer_name;
+
+    const comment = document.createElement("p");
+    comment.textContent = review.comment;
+
+    item.append(stars, name, comment);
+    container.appendChild(item);
+  });
+}  
+function addReviewUI(card, productId) {
+  if (card.querySelector(".kovex-reviews")) return;
+
+  const section = document.createElement("div");
+  section.className = "kovex-reviews";
+  section.style.cssText = "margin-top:18px;padding:14px;background:#121212;border:1px solid #292929;border-radius:12px;";
+
+  section.innerHTML = `
+    <h3>Müştəri rəyləri</h3>
+    <div class="approved-reviews">Rəylər yüklənir...</div>
+    <hr style="border-color:#292929;margin:14px 0;">
+    <h4>Rəyini bildir</h4>
+    <input class="review-name" placeholder="Adın" style="width:100%;padding:12px;margin:6px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;">
+    <select class="review-rating" style="width:100%;padding:12px;margin:6px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;">
+      <option value="5">★★★★★ — 5 ulduz</option>
+      <option value="4">★★★★ — 4 ulduz</option>
+      <option value="3">★★★ — 3 ulduz</option>
+      <option value="2">★★ — 2 ulduz</option>
+      <option value="1">★ — 1 ulduz</option>
+    </select>
+    <textarea class="review-comment" placeholder="Məhsul haqqında fikrin..." style="width:100%;padding:12px;margin:6px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;"></textarea>
+    <button class="add" type="button">Rəyi göndər</button>
+  `;
+
+  card.appendChild(section);
+
+  section.querySelector("button").onclick = () =>
+    submitProductReview(productId, section);
+
+  loadProductReviews(productId, section);
+}
+function initializeKovexReviews() {
+  document.querySelectorAll('.product[id^="product"]').forEach(card => {
+    const productId = Number(card.id.replace("product", ""));
+
+    if (Number.isInteger(productId) && productId >= 4) {
+      addReviewUI(card, productId);
+    }
+  });
+}
+
+const reviewObserver = new MutationObserver(() => {
+  initializeKovexReviews();
+});
+
+reviewObserver.observe(document.body, {
+  childList: true,
+  subtree: true
+});
+
+initializeKovexReviews();  
 async function loadStock(){
   const { data, error } = await supabaseClient
     .from("kovex_products")
