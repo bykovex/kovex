@@ -2155,6 +2155,8 @@ console.log("KOVEX Supabase connected");
     select.append(option);
   });
 } 
+
+  
 async function submitProductReview(productId, section) {
   const name = section.querySelector(".review-name").value.trim();
   const rating = Number(section.querySelector(".review-rating").value);
@@ -2190,7 +2192,9 @@ async function submitProductReview(productId, section) {
   section.querySelector(".review-comment").value = "";
 
   alert("Rəy göndərildi! Admin təsdiqindən sonra görünəcək.");
-}  
+}
+
+  
 async function loadProductReviews(productId, section) {
   const container = section.querySelector(".approved-reviews");
 
@@ -2232,37 +2236,97 @@ async function loadProductReviews(productId, section) {
     container.appendChild(item);
   });
 }  
+
 function addReviewUI(card, productId) {
-  if (card.querySelector(".kovex-reviews")) return;
+  if (card.querySelector(".kovex-review-button")) return;
 
-  const section = document.createElement("div");
-  section.className = "kovex-reviews";
-  section.style.cssText = "margin-top:18px;padding:14px;background:#121212;border:1px solid #292929;border-radius:12px;";
+  const openButton = document.createElement("button");
+  openButton.className = "add kovex-review-button";
+  openButton.textContent = "✍️ Rəy yaz";
+  openButton.style.marginTop = "12px";
 
-  section.innerHTML = `
-    <h3>Müştəri rəyləri</h3>
-    <div class="approved-reviews">Rəylər yüklənir...</div>
-    <hr style="border-color:#292929;margin:14px 0;">
-    <h4>Rəyini bildir</h4>
-    <input class="review-name" placeholder="Adın" style="width:100%;padding:12px;margin:6px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;">
-    <select class="review-rating" style="width:100%;padding:12px;margin:6px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;">
-      <option value="5">★★★★★ — 5 ulduz</option>
-      <option value="4">★★★★ — 4 ulduz</option>
-      <option value="3">★★★ — 3 ulduz</option>
-      <option value="2">★★ — 2 ulduz</option>
-      <option value="1">★ — 1 ulduz</option>
-    </select>
-    <textarea class="review-comment" placeholder="Məhsul haqqında fikrin..." style="width:100%;padding:12px;margin:6px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;"></textarea>
-    <button class="add" type="button">Rəyi göndər</button>
+  card.appendChild(openButton);
+
+  const popup = document.createElement("div");
+  popup.className = "kovex-reviews";
+
+  popup.style.cssText = `
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:rgba(0,0,0,.85);
+    align-items:center;
+    justify-content:center;
+    padding:18px;
   `;
 
-  card.appendChild(section);
+  popup.innerHTML = `
+    <div style="
+      background:#121212;
+      border:1px solid #292929;
+      border-radius:16px;
+      padding:20px;
+      width:100%;
+      max-width:420px;
+      max-height:85vh;
+      overflow-y:auto;
+      color:white;
+    ">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Müştəri rəyləri</h3>
+        <button class="review-close" type="button">✕</button>
+      </div>
 
-  section.querySelector("button").onclick = () =>
-    submitProductReview(productId, section);
+      <div class="approved-reviews" style="margin:15px 0;">
+        Rəylər yüklənir...
+      </div>
 
-  loadProductReviews(productId, section);
+      <hr style="border-color:#292929;margin:15px 0;">
+
+      <h3>Rəyini bildir</h3>
+
+      <input class="review-name" placeholder="Adın"
+        style="width:100%;padding:12px;margin:7px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;">
+
+      <select class="review-rating"
+        style="width:100%;padding:12px;margin:7px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;">
+        <option value="5">★★★★★ — 5 ulduz</option>
+        <option value="4">★★★★ — 4 ulduz</option>
+        <option value="3">★★★ — 3 ulduz</option>
+        <option value="2">★★ — 2 ulduz</option>
+        <option value="1">★ — 1 ulduz</option>
+      </select>
+
+      <textarea class="review-comment"
+        placeholder="Məhsul haqqında fikrin..."
+        style="width:100%;padding:12px;margin:7px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;"></textarea>
+
+      <button class="add" type="button">Rəyi göndər</button>
+    </div>
+  `;
+
+  document.body.appendChild(popup);
+
+  openButton.onclick = () => {
+    popup.style.display = "flex";
+    loadProductReviews(productId, popup);
+  };
+
+  popup.querySelector(".review-close").onclick = () => {
+    popup.style.display = "none";
+  };
+
+  popup.onclick = (event) => {
+    if (event.target === popup) {
+      popup.style.display = "none";
+    }
+  };
+
+  popup.querySelector(".add").onclick = () =>
+    submitProductReview(productId, popup);
 }
+  
 function initializeKovexReviews() {
   document.querySelectorAll('.product[id^="product"]').forEach(card => {
     const productId = Number(card.id.replace("product", ""));
