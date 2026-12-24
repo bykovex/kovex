@@ -1355,7 +1355,21 @@ body.cart-open{overflow:hidden}
  <div class="cart">
   <p>Ən çox satılan məhsul</p>
   <h2 id="adminTopProduct">Hələ satış yoxdur</h2>
-</div>    
+</div>   
+  <div class="cart">
+    <p>Tamamlanmış sifarişlər</p>
+    <h2 id="adminCompletedOrders">0</h2>
+  </div>
+
+  <div class="cart">
+    <p>Gözləyən sifarişlər</p>
+    <h2 id="adminPendingOrders">0</h2>
+  </div>
+
+  <div class="cart">
+    <p>Satılmış məhsul sayı</p>
+    <h2 id="adminSoldProducts">0</h2>
+  </div>     
 </div>
     <div id="adminOrders"></div>
   </div>
@@ -2051,6 +2065,42 @@ async function loadAdminOrders(){
     return;
   }
   const validOrders = data.filter(order => order.status !== "Ləğv edildi");
+  const completedOrders = validOrders.filter(
+  order => order.status === "Tamamlandı"
+);
+
+const pendingOrders = validOrders.filter(
+  order => order.status !== "Tamamlandı"
+);
+
+let soldProducts = 0;
+
+validOrders.forEach(order => {
+  let items = order.items;
+
+  if (typeof items === "string") {
+    try {
+      items = JSON.parse(items);
+    } catch {
+      return;
+    }
+  }
+
+  if (!Array.isArray(items)) return;
+
+  items.forEach(item => {
+    soldProducts += Number(item.quantity || item.qty || 1);
+  });
+});
+
+document.getElementById("adminCompletedOrders").textContent =
+  completedOrders.length;
+
+document.getElementById("adminPendingOrders").textContent =
+  pendingOrders.length;
+
+document.getElementById("adminSoldProducts").textContent =
+  soldProducts;
 
   const salesTotal = validOrders.reduce(
     (sum, order) => sum + Number(order.total || 0),
