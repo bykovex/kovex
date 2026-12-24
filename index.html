@@ -1065,6 +1065,7 @@ body.cart-open{overflow:hidden}
     linear-gradient(0deg,
       rgba(0,0,0,.65), transparent 55%);
   animation: kovexSmoke 5s ease-in-out infinite alternate;
+  background-size: 180% 180%, 180% 180%, 180% 180%, 100% 100%;
 }
 
 
@@ -1084,16 +1085,22 @@ body.cart-open{overflow:hidden}
 }
 
 @keyframes kovexSmoke {
-  from {
+  0% {
     opacity: .55;
-    background-position: 0% 50%;
+    background-position: 0% 50%, 100% 50%, 50% 0%, center;
+    transform: scale(1);
   }
-  to {
+  50% {
     opacity: 1;
-    background-position: 100% 50%;
+    background-position: 100% 30%, 0% 70%, 60% 100%, center;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: .7;
+    background-position: 30% 100%, 70% 0%, 100% 50%, center;
+    transform: scale(1.02);
   }
 }
-
 @media(max-width:700px) {
   .hero {
     min-height: 620px;
