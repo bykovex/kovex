@@ -1638,8 +1638,9 @@ async function adminLogin(){
   message.textContent = "Admin girişi uğurludur!";
   document.getElementById("adminProducts").hidden = false;
 
-    await loadAdminProducts();
+  await loadAdminProducts();
   await loadAdminOrders();
+  await loadAdminReviews();
 }
 
 
@@ -1934,6 +1935,100 @@ async function adminLogout(){
   document.getElementById("adminProducts").hidden = true;
   document.getElementById("adminMessage").textContent = "Hesabdan çıxış edildi.";
 }
+
+async function loadAdminReviews() {
+  const container = document.getElementById("adminProducts");
+
+  let area = document.getElementById("adminReviews");
+
+  if (!area) {
+    area = document.createElement("div");
+    area.id = "adminReviews";
+    container.appendChild(area);
+  }
+
+  area.innerHTML = "<h2>Müştəri rəyləri</h2><p>Rəylər yüklənir...</p>";
+
+  const { data, error } = await supabaseClient
+    .from("kovex_reviews")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    area.textContent = "Rəyləri yükləmək mümkün olmadı.";
+    console.error(error);
+    return;
+  }
+
+  area.innerHTML = "<h2>Müştəri rəyləri</h2>";
+
+  if (!data || data.length === 0) {
+    area.innerHTML += "<p>Hələ rəy göndərilməyib.</p>";
+    return;
+  }
+
+  data.forEach(review => {
+    const box = document.createElement("div");
+    box.style.cssText = "background:#121212;padding:14px;margin:10px 0;border:1px solid #292929;border-radius:10px;";
+
+    const info = document.createElement("p");
+    info.textContent = review.customer_name + " — " + "★".repeat(review.rating);
+
+    const comment = document.createElement("p");
+    comment.textContent = review.comment;
+
+    const status = document.createElement("p");
+    status.textContent = review.is_approved ? "Təsdiqlənib" : "Təsdiq gözləyir";
+
+    box.append(info, comment, status);
+
+    if (!review.is_approved) {
+      const approve = document.createElement("button");
+      approve.className = "add";
+      approve.textContent = "Təsdiqlə";
+
+      approve.onclick = async () => {
+        const { error } = await supabaseClient
+          .from("kovex_reviews")
+          .update({ is_approved: true })
+          .eq("id", review.id);
+
+        if (error) {
+          alert("Təsdiq zamanı xəta baş verdi.");
+          return;
+        }
+
+        loadAdminReviews();
+      };
+
+      box.appendChild(approve);
+    }
+
+    const remove = document.createElement("button");
+    remove.className = "add";
+    remove.textContent = "Sil";
+    remove.style.marginLeft = "8px";
+
+    remove.onclick = async () => {
+      if (!confirm("Bu rəyi silmək istəyirsən?")) return;
+
+      const { error } = await supabaseClient
+        .from("kovex_reviews")
+        .delete()
+        .eq("id", review.id);
+
+      if (error) {
+        alert("Rəy silinmədi.");
+        return;
+      }
+
+      loadAdminReviews();
+    };
+
+    box.appendChild(remove);
+    area.appendChild(box);
+  });
+}  
 
 async function loadAdminOrders(){
   const container = document.getElementById("adminOrders");
