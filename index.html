@@ -1316,6 +1316,38 @@ body.cart-open{overflow:hidden}
 .product .product-actions,
 .product .add {
   grid-column: 2;
+} 
+
+/* KOVEX ADMIN MOBILE STOCK DESIGN */
+
+.admin-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.admin-stock-grid input {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  padding: 8px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  border-radius: 7px !important;
+}
+
+@media (max-width: 480px) {
+  .admin-stock-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .admin-stock-grid input {
+    font-size: 12px !important;
+    height: 39px !important;
+  }
 }  
   
 </style>
@@ -2193,7 +2225,21 @@ async function loadAdminProducts(){
     input.placeholder = color + " rənginin stoku";
     colorStockInputs[color] = input;
   });
+  const sizeGrid = document.createElement("div");
+sizeGrid.className = "admin-stock-grid";
 
+const sizeTitle = document.createElement("p");
+sizeTitle.textContent = "Ölçü stokları";
+
+sizeGrid.append(...Object.values(sizeStockInputs));
+
+const colorGrid = document.createElement("div");
+colorGrid.className = "admin-stock-grid";
+
+const colorTitle = document.createElement("p");
+colorTitle.textContent = "Rəng stokları";
+
+colorGrid.append(...Object.values(colorStockInputs));
   const addButton = document.createElement("button");
   addButton.className = "add";
   addButton.textContent = "Məhsulu əlavə et";
@@ -2262,6 +2308,21 @@ async function loadAdminProducts(){
       colorInputs[color] = input;
     });
 
+    const sizeGrid = document.createElement("div");
+sizeGrid.className = "admin-stock-grid";
+
+const sizeTitle = document.createElement("p");
+sizeTitle.textContent = "Ölçü stokları";
+
+sizeGrid.append(...Object.values(sizeInputs));
+
+const colorGrid = document.createElement("div");
+colorGrid.className = "admin-stock-grid";
+
+const colorTitle = document.createElement("p");
+colorTitle.textContent = "Rəng stokları";
+
+colorGrid.append(...Object.values(colorInputs));
     const activeLabel = document.createElement("label");
     const active = document.createElement("input");
     active.type = "checkbox";
@@ -2304,8 +2365,10 @@ async function loadAdminProducts(){
       priceInput,
       stockLabel,
       stockInput,
-      ...Object.values(sizeInputs),
-      ...Object.values(colorInputs),
+      sizeTitle,
+      sizeGrid,
+      colorTitle,
+      colorGrid,
       activeLabel,
       save,
       remove
