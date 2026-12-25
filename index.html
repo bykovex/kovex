@@ -1535,7 +1535,7 @@ body.cart-open{overflow:hidden}
     <label>Ölçü</label>
   <select id="size4"></select>
   <label>Rəng</label>
-  <input id="color4" value="Grey" readonly>
+  <select id="color4"></select>
   <button class="add" onclick="addToCart(4)">Səbətə əlavə et</button>
 </article>
   
@@ -1551,7 +1551,7 @@ body.cart-open{overflow:hidden}
   <p><strong id="price5">18 AZN</strong></p>
   <p id="stock5">Stok yoxlanılır...</p>
   <select id="size5"></select>
-  <input id="color5" value="Black / White" readonly>
+  <select id="color5"></select>
   <button class="add" onclick="addToCart(5)">Səbətə əlavə et</button>
 </article>
 
@@ -1567,7 +1567,7 @@ body.cart-open{overflow:hidden}
   <p><strong id="price6">17 AZN</strong></p>
   <p id="stock6">Stok yoxlanılır...</p>
   <select id="size6"></select>
-  <input id="color6" value="White" readonly>
+  <select id="color6"></select>
   <button class="add" onclick="addToCart(6)">Səbətə əlavə et</button>
 </article>
 
@@ -2850,6 +2850,41 @@ if(availableColors.length === 0 ||
   });
 } 
 
+function updateFixedProductColors(id){
+  const select = document.getElementById("color" + id);
+  if(!select) return;
+
+  const colors = colorStockById[id] || {};
+  const availableColors = Object.entries(colors)
+    .filter(([color, quantity]) => Number(quantity) > 0);
+
+  select.innerHTML = "";
+
+  if(availableColors.length === 0){
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Stokda rəng yoxdur";
+    select.appendChild(option);
+    select.disabled = true;
+    return;
+  }
+
+  select.disabled = false;
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Rəng seç";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
+
+  availableColors.forEach(([color, quantity]) => {
+    const option = document.createElement("option");
+    option.value = color;
+    option.textContent = color + " · " + quantity + " ədəd";
+    select.appendChild(option);
+  });
+}  
   
 async function submitProductReview(productId, section) {
   const name = section.querySelector(".review-name").value.trim();
@@ -3095,6 +3130,7 @@ async function loadStock(){
     colorStockById[product.id] = product.color_stock || {};
     if(product.id >= 4 && product.id <= 6){
   updateFixedProductSizes(product.id);
+  updateFixedProductColors(product.id);
 }
 
     const el = document.getElementById("stock" + product.id);
