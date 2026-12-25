@@ -341,14 +341,20 @@ header {
 /* KOVEX PREMIUM PRODUCT CARDS */
 
 .products {
-  gap: 22px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
 }
 
 .product {
+  display: grid;
+  grid-template-columns: 115px 1fr;
+  column-gap: 13px;
+  align-items: start;
   background: linear-gradient(145deg, #151515, #090909);
   border: 1px solid #303030;
-  border-radius: 4px;
-  padding: 12px;
+  border-radius: 8px;
+  padding: 10px;
   overflow: hidden;
   transition: border-color .3s, transform .3s;
 }
@@ -359,9 +365,12 @@ header {
 }
 
 .product > div:first-child {
+  grid-column: 1;
+  grid-row: 1 / span 20;
   background: #101010;
   border: 1px solid #252525;
   position: relative;
+  align-self: start;
 }
 
 .product > div:first-child img {
@@ -382,24 +391,28 @@ header {
 }
 
 .product h3 {
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 900;
-  letter-spacing: -.4px;
+  letter-spacing: -.3px;
   text-transform: uppercase;
-  margin: 19px 0 9px;
+  margin: 3px 0 6px;
 }
 
 .product p {
-  line-height: 1.6;
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 0 0 7px;
 }
-
 .product strong {
   color: #a6ff00;
-  font-size: 19px;
+  font-size: 16px;
 }
 
 .product input,
 .product select {
+  width: 100%;
+  padding: 8px;
+  font-size: 12px;
   background: #090909;
   border: 1px solid #393939;
   border-radius: 3px;
@@ -420,12 +433,22 @@ header {
   transform: scale(.98);
 }
 
+.product .add {
+  grid-column: 2;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 6px;
+  font-size: 11px;
+}  
+
 @media(max-width:700px) {
   .products {
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 
   .product {
+    grid-template-columns: 105px 1fr;
     padding: 9px;
   }
 
@@ -434,13 +457,14 @@ header {
   }
 
   .product > div:first-child img {
-    height: 190px !important;
+    height: 130px !important;
+    min-width: 100% !important;
   }
 }
 
-@media(max-width:430px) {
+@media(max-width:430px){
   .product > div:first-child img {
-    height: 230px !important;
+    height:130px !important;
   }
 }
 /* KOVEX NEON EFFECTS */
