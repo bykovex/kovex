@@ -348,13 +348,13 @@ header {
 
 .product {
   display: grid;
-  grid-template-columns: 115px 1fr;
-  column-gap: 13px;
+  grid-template-columns: 145px minmax(0, 1fr);
+  column-gap: 14px;
   align-items: start;
   background: linear-gradient(145deg, #151515, #090909);
   border: 1px solid #303030;
   border-radius: 8px;
-  padding: 10px;
+  padding: 12px;
   overflow: hidden;
   transition: border-color .3s, transform .3s;
 }
@@ -1239,19 +1239,26 @@ body.cart-open{overflow:hidden}
 }
 
 .product > div:first-child {
-  width: 100%;
-  min-width: 0;
   grid-column: 1;
   grid-row: 1 / span 20;
-  height: 190px;
+  width: 100%;
+  min-width: 0;
+  height: 210px;
+  background: #101010;
+  border: 1px solid #252525;
+  border-radius: 5px;
+  position: relative;
+  align-self: start;
+  overflow: hidden;
 }
 
 .product > div:first-child img {
   width: 100% !important;
   min-width: 100% !important;
-  height: 190px !important;
-  object-fit: contain !important;
-  padding: 4px !important;
+  height: 210px !important;
+  object-fit: cover !important;
+  padding: 0 !important;
+  border-radius: 5px;
 }
 
 .product input,
@@ -1293,6 +1300,22 @@ body.cart-open{overflow:hidden}
   grid-column: 2;
   width: 100%;
   margin-top: 10px;
+} 
+
+/* KOVEX PRODUCT INFO POSITION */
+
+.product h3,
+.product p,
+.product label,
+.product input,
+.product select {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.product .product-actions,
+.product .add {
+  grid-column: 2;
 }  
   
 </style>
