@@ -1318,36 +1318,91 @@ body.cart-open{overflow:hidden}
   grid-column: 2;
 } 
 
-/* KOVEX ADMIN MOBILE STOCK DESIGN */
+/* KOVEX COMPACT ADMIN DESIGN */
 
 .admin-stock-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
   width: 100%;
-  margin: 10px 0;
+  margin: 6px 0 12px;
 }
 
 .admin-stock-grid input {
   width: 100% !important;
   min-width: 0 !important;
-  height: 42px !important;
-  padding: 8px !important;
+  height: 32px !important;
+  padding: 4px 3px !important;
   margin: 0 !important;
-  font-size: 13px !important;
-  border-radius: 7px !important;
+  font-size: 10px !important;
+  border-radius: 5px !important;
+}
+
+#adminProducts input {
+  max-width: 100%;
+}
+
+#adminProducts h3 {
+  font-size: 15px;
+  margin: 8px 0;
+}
+
+#adminProducts p {
+  font-size: 12px;
+  margin: 5px 0;
+}
+
+#adminProducts button {
+  padding: 8px 10px;
+  font-size: 11px;
+  margin-top: 6px;
 }
 
 @media (max-width: 480px) {
   .admin-stock-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
   }
 
   .admin-stock-grid input {
-    font-size: 12px !important;
-    height: 39px !important;
+    height: 30px !important;
+    font-size: 9px !important;
+    padding: 3px 2px !important;
   }
+} 
+
+/* KOVEX NEW PRODUCT COMPACT */
+
+.admin-new-product {
+  padding: 9px !important;
+  margin: 8px 0 !important;
+  border-radius: 8px !important;
+}
+
+.admin-new-product input:not([type="file"]) {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 35px !important;
+  padding: 6px 8px !important;
+  margin: 3px 0 !important;
+  font-size: 12px !important;
+}
+
+.admin-new-product input[type="file"] {
+  width: 100% !important;
+  font-size: 11px !important;
+  margin: 5px 0 !important;
+}
+
+.admin-new-product h3 {
+  font-size: 14px !important;
+  margin: 4px 0 8px !important;
+}
+
+.admin-new-product button {
+  width: 100%;
+  padding: 9px !important;
+  font-size: 12px !important;
 }  
   
 </style>
@@ -2180,6 +2235,7 @@ async function loadAdminProducts(){
   // YENİ MƏHSUL ƏLAVƏ ETMƏ
 
   const addBox = document.createElement("div");
+  addBox.className = "admin-new-product";
   addBox.style.cssText = "background:#121212;padding:15px;margin:12px 0;border:1px solid #a6ff00;border-radius:10px;";
 
   const addTitle = document.createElement("h3");
@@ -2211,7 +2267,7 @@ async function loadAdminProducts(){
     input.type = "number";
     input.min = "0";
     input.value = "0";
-    input.placeholder = size + " ölçü stoku";
+    input.placeholder = size; 
     sizeStockInputs[size] = input;
   });
 
@@ -2222,7 +2278,7 @@ async function loadAdminProducts(){
     input.type = "number";
     input.min = "0";
     input.value = "0";
-    input.placeholder = color + " rənginin stoku";
+    input.placeholder = color;
     colorStockInputs[color] = input;
   });
   const sizeGrid = document.createElement("div");
@@ -2246,16 +2302,17 @@ colorGrid.append(...Object.values(colorStockInputs));
   addButton.onclick = saveNewProduct;
 
   addBox.append(
-    addTitle,
-    name,
-    price,
-    stock,
-    document.createElement("br"),
-    image,
-    ...Object.values(sizeStockInputs),
-    ...Object.values(colorStockInputs),
-    addButton
-  );
+  addTitle,
+  name,
+  price,
+  stock,
+  image,
+  sizeTitle,
+  sizeGrid,
+  colorTitle,
+  colorGrid,
+  addButton
+);
 
   container.appendChild(addBox);
 
