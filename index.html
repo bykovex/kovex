@@ -1229,7 +1229,38 @@ body.cart-open{overflow:hidden}
   .product-detail-box{
     padding:15px;
   }
+}
+
+/* KOVEX PRODUCT CARD FIX */
+
+.product {
+  grid-template-columns: 145px minmax(0, 1fr) !important;
+  column-gap: 12px;
+}
+
+.product > div:first-child {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1 / span 20;
+  height: 190px;
+}
+
+.product > div:first-child img {
+  width: 100% !important;
+  min-width: 100% !important;
+  height: 190px !important;
+  object-fit: contain !important;
+  padding: 4px !important;
+}
+
+.product input,
+.product select {
+  padding: 8px !important;
+  height: 36px;
+  font-size: 12px !important;
 }  
+  
 </style>
 </head>
 <body>
@@ -2555,9 +2586,9 @@ function addReviewUI(card, productId) {
   if (card.querySelector(".kovex-review-button")) return;
 
   const openButton = document.createElement("button");
-  openButton.className = "add kovex-review-button";
-  openButton.textContent = "✍️ Rəy yaz";
-  openButton.style.marginTop = "12px";
+  openButton.className = "kovex-review-button";
+openButton.textContent = "✍️ Rəy yaz";
+openButton.style.cssText = "width:100%;padding:6px 4px;margin-top:5px;background:#222;color:#a6ff00;border:1px solid #a6ff00;border-radius:4px;font-size:10px;font-weight:700;line-height:1.2;";
 
   card.appendChild(openButton);
 
@@ -3041,7 +3072,7 @@ function initializeProductDetails(){
     button.className = "product-detail-trigger";
     button.textContent = "Ətraflı bax";
     button.style.cssText =
-      "width:100%;padding:12px;margin-top:8px;background:#222;color:#a6ff00;border:1px solid #a6ff00;border-radius:6px;";
+  "width:100%;padding:6px 4px;margin-top:5px;background:#222;color:#a6ff00;border:1px solid #a6ff00;border-radius:4px;font-size:10px;font-weight:700;line-height:1.2;";
 
     button.addEventListener("click", () => openProductDetail(card));
 
