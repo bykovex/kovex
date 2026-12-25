@@ -2126,6 +2126,196 @@ async function adminLogout(){
   document.getElementById("adminMessage").textContent = "Hesabdan çıxış edildi.";
 }
 
+
+async function loadAdminProducts(){
+  const container = document.getElementById("adminProducts");
+
+  container.innerHTML = "<h2>Məhsulların idarə edilməsi</h2><p>Məhsullar yüklənir...</p>";
+
+  const { data, error } = await supabaseClient
+    .from("kovex_products")
+    .select("id, name, price, stock, is_active, image_url, size_stock, color_stock")
+    .order("id");
+
+  if(error){
+    container.textContent = "Məhsulları yükləmək mümkün olmadı: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "<h2>Məhsulların idarə edilməsi</h2>";
+
+  // YENİ MƏHSUL ƏLAVƏ ETMƏ
+
+  const addBox = document.createElement("div");
+  addBox.style.cssText = "background:#121212;padding:15px;margin:12px 0;border:1px solid #a6ff00;border-radius:10px;";
+
+  const addTitle = document.createElement("h3");
+  addTitle.textContent = "Yeni məhsul əlavə et";
+
+  const name = document.createElement("input");
+  name.id = "newProductName";
+  name.placeholder = "Məhsulun adı";
+
+  const price = document.createElement("input");
+  price.id = "newProductPrice";
+  price.type = "number";
+  price.placeholder = "Qiymət";
+
+  const stock = document.createElement("input");
+  stock.id = "newProductStock";
+  stock.type = "number";
+  stock.placeholder = "Ümumi stok";
+
+  const image = document.createElement("input");
+  image.id = "newProductImage";
+  image.type = "file";
+  image.accept = "image/*";
+
+  const sizeStockInputs = {};
+  ["S","M","L","XL","XXL"].forEach(size => {
+    const input = document.createElement("input");
+    input.id = "newSizeStock" + size;
+    input.type = "number";
+    input.min = "0";
+    input.value = "0";
+    input.placeholder = size + " ölçü stoku";
+    sizeStockInputs[size] = input;
+  });
+
+  const colorStockInputs = {};
+  ["Black","White","Grey","Red","Blue","Green","Yellow","Pink","Brown","Beige","Purple","Orange"].forEach(color => {
+    const input = document.createElement("input");
+    input.id = "newColorStock" + color;
+    input.type = "number";
+    input.min = "0";
+    input.value = "0";
+    input.placeholder = color + " rənginin stoku";
+    colorStockInputs[color] = input;
+  });
+
+  const addButton = document.createElement("button");
+  addButton.className = "add";
+  addButton.textContent = "Məhsulu əlavə et";
+  addButton.onclick = saveNewProduct;
+
+  addBox.append(
+    addTitle,
+    name,
+    price,
+    stock,
+    document.createElement("br"),
+    image,
+    ...Object.values(sizeStockInputs),
+    ...Object.values(colorStockInputs),
+    addButton
+  );
+
+  container.appendChild(addBox);
+
+  // MÖVCUD MƏHSULLAR
+
+  data.forEach(product => {
+    const box = document.createElement("div");
+    box.style.cssText = "background:#121212;padding:15px;margin:12px 0;border:1px solid #292929;border-radius:10px;";
+
+    const title = document.createElement("h3");
+    title.textContent = product.name + " (#" + product.id + ")";
+
+    const priceLabel = document.createElement("p");
+    priceLabel.textContent = "Qiymət (AZN)";
+
+    const priceInput = document.createElement("input");
+    priceInput.type = "number";
+    priceInput.id = "adminPrice" + product.id;
+    priceInput.value = product.price;
+
+    const stockLabel = document.createElement("p");
+    stockLabel.textContent = "Ümumi stok";
+
+    const stockInput = document.createElement("input");
+    stockInput.type = "number";
+    stockInput.id = "adminStock" + product.id;
+    stockInput.value = product.stock;
+
+    const sizeInputs = {};
+    ["S","M","L","XL","XXL","L/XL"].forEach(size => {
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.step = "1";
+      input.id = "adminSizeStock" + product.id + size;
+      input.value = Number((product.size_stock || {})[size] || 0);
+      input.placeholder = size + " ölçü stoku";
+      sizeInputs[size] = input;
+    });
+
+    const colorInputs = {};
+    ["Black","White","Grey","Red","Blue","Green","Yellow","Pink","Brown","Beige","Purple","Orange"].forEach(color => {
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.step = "1";
+      input.id = "adminColorStock" + product.id + color;
+      input.value = Number((product.color_stock || {})[color] || 0);
+      input.placeholder = color + " rənginin stoku";
+      colorInputs[color] = input;
+    });
+
+    const activeLabel = document.createElement("label");
+    const active = document.createElement("input");
+    active.type = "checkbox";
+    active.id = "adminActive" + product.id;
+    active.checked = product.is_active;
+    activeLabel.append(active, " Satışda aktivdir");
+
+    const save = document.createElement("button");
+    save.className = "add";
+    save.textContent = "Dəyişiklikləri yadda saxla";
+    save.onclick = () => saveAdminProduct(product.id);
+
+    const remove = document.createElement("button");
+    remove.className = "add";
+    remove.textContent = "Məhsulu sil";
+    remove.style.background = "#8b0000";
+
+    remove.onclick = async () => {
+      if(!confirm("Bu məhsulu silmək istəyirsən?")) return;
+
+      const { error } = await supabaseClient
+        .from("kovex_products")
+        .delete()
+        .eq("id", product.id);
+
+      if(error){
+        alert("Məhsul silinmədi: " + error.message);
+        return;
+      }
+
+      alert("Məhsul silindi!");
+      await loadAdminProducts();
+      await loadStock();
+      await loadDynamicProducts();
+    };
+
+    box.append(
+      title,
+      priceLabel,
+      priceInput,
+      stockLabel,
+      stockInput,
+      ...Object.values(sizeInputs),
+      ...Object.values(colorInputs),
+      activeLabel,
+      save,
+      remove
+    );
+
+    container.appendChild(box);
+  });
+}
+  
+
 async function loadAdminReviews() {
   const container = document.getElementById("adminProducts");
 
