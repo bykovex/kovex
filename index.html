@@ -1907,6 +1907,7 @@ async function adminLogin(){
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
   const message = document.getElementById("adminMessage");
+  const panel = document.getElementById("adminProducts");
 
   if(!email || !password){
     message.textContent = "Email və şifrəni daxil et.";
@@ -1925,7 +1926,8 @@ async function adminLogin(){
     return;
   }
 
-  const { data, error: adminError } = await supabaseClient.rpc("is_kovex_admin");
+  const { data, error: adminError } =
+    await supabaseClient.rpc("is_kovex_admin");
 
   if(adminError || !data){
     await supabaseClient.auth.signOut();
@@ -1933,188 +1935,20 @@ async function adminLogin(){
     return;
   }
 
+  panel.hidden = false;
   message.textContent = "Admin girişi uğurludur!";
-  document.getElementById("adminProducts").hidden = false;
 
-  await loadAdminProducts();
-  await loadAdminOrders();
-  await loadAdminReviews();
-}
+  try {
+    await loadAdminProducts();
+    await loadAdminOrders();
+    await loadAdminReviews();
 
-
-async function loadAdminProducts(){
-  const container = document.getElementById("adminProducts");
-  container.textContent = "Məhsullar yüklənir...";
-
-const { data, error } = await supabaseClient
-  .from("kovex_products")
-  .select("id, name, price, stock, is_active, image_url, size_stock, color_stock");
-
-  if(error){
-    container.textContent = "Məhsulları yükləmək mümkün olmadı.";
-    return;
+    panel.scrollIntoView({ behavior: "smooth" });
+  } catch(error) {
+    console.error("Admin panel xətası:", error);
+    message.textContent =
+      "Giriş uğurludur, amma panel yüklənərkən xəta baş verdi: " + error.message;
   }
-
-  container.innerHTML = "";
-
-  const addBox = document.createElement("div");
-  addBox.style.cssText = "border:1px solid #555;padding:18px;margin:15px 0;border-radius:10px";
-
-  const heading = document.createElement("h3");
-  heading.textContent = "Yeni məhsul əlavə et";
-
-  const name = document.createElement("input");
-  name.id = "newProductName";
-  name.placeholder = "Məhsulun adı";
-
-  const price = document.createElement("input");
-  price.id = "newProductPrice";
-  price.type = "number";
-  price.placeholder = "Qiymət (AZN)";
-
-  const stock = document.createElement("input");
-  stock.id = "newProductStock";
-  stock.type = "number";
-  stock.placeholder = "Stok sayı";
-  const sizeStockInputs = {};
-
-["S","M","L","XL","XXL"].forEach(size => {
-  const input = document.createElement("input");
-  input.type = "number";
-  input.min = "0";
-  input.step = "1";
-  input.value = "0";
-  input.id = "newSizeStock" + size;
-  input.placeholder = size + " ölçüsü stok sayı";
-  sizeStockInputs[size] = input;
-});
-  const colorInputs = {};
-
-const availableColors = [
-  "Black","White","Grey","Red","Blue","Green",
-  "Yellow","Pink","Brown","Beige","Purple","Orange"
-];
-
-availableColors.forEach(color => {
-  const input = document.createElement("input");
-  input.type = "number";
-  input.min = "0";
-  input.step = "1";
-  input.id = "adminColorStock" + product.id + color;
-  input.value = Number((product.color_stock || {})[color] || 0);
-  input.placeholder = color + " rənginin stok sayı";
-  colorInputs[color] = input;
-});
-  
-  const colorStockInputs = {};
-
-["Black","White","Grey","Red","Blue","Green","Yellow","Pink","Brown","Beige","Purple","Orange"].forEach(color => {
-  const input = document.createElement("input");
-  input.type = "number";
-  input.min = "0";
-  input.step = "1";
-  input.value = "0";
-  input.id = "newColorStock" + color;
-  input.placeholder = color + " rənginin stok sayı";
-  colorStockInputs[color] = input;
-});
-
-  const image = document.createElement("input");
-image.id = "newProductImage";
-image.type = "file";
-image.accept = "image/*";
-
-  const addButton = document.createElement("button");
-  addButton.className = "add";
-  addButton.textContent = "Məhsulu əlavə et";
-  addButton.onclick = saveNewProduct;
-
-  addBox.append(
-  heading, name, price, stock,
-  ...Object.values(sizeStockInputs),
-  ...Object.values(colorStockInputs),
-  image, addButton
-);
-  container.append(addBox);
-
-  data.forEach(product => {
-    const box = document.createElement("div");
-    box.style.cssText = "border-top:1px solid #444;padding:18px 0;margin-top:15px";
-
-    const title = document.createElement("h3");
-    title.textContent = product.name;
-
-    const priceLabel = document.createElement("p");
-    priceLabel.textContent = "Qiymət (AZN)";
-
-    const price = document.createElement("input");
-    price.type = "number";
-    price.min = "0";
-    price.step = "0.01";
-    price.id = "adminPrice" + product.id;
-    price.value = product.price;
-
-    const stockLabel = document.createElement("p");
-    stockLabel.textContent = "Stok sayı";
-
-    const stock = document.createElement("input");
-    stock.type = "number";
-    stock.min = "0";
-    stock.step = "1";
-    stock.id = "adminStock" + product.id;
-    stock.value = product.stock;
-const sizeInputs = {};
-
-const availableSizes = ["S","M","L","XL","XXL","L/XL"];
-
-availableSizes.forEach(size => {
-  const input = document.createElement("input");
-  input.type = "number";
-  input.min = "0";
-  input.step = "1";
-  input.id = "adminSizeStock" + product.id + size;
-  input.value = Number((product.size_stock || {})[size] || 0);
-  input.placeholder = size + " ölçüsü stok sayı";
-  sizeInputs[size] = input;
-});    
-
-    const activeLabel = document.createElement("label");
-    activeLabel.style.cssText = "display:flex;align-items:center;gap:10px;margin:15px 0";
-
-    const active = document.createElement("input");
-    active.type = "checkbox";
-    active.style.width = "auto";
-    active.id = "adminActive" + product.id;
-    active.checked = product.is_active;
-
-    activeLabel.append(active, document.createTextNode("Məhsul aktivdir"));
-
-    const save = document.createElement("button");
-    save.className = "add";
-    save.textContent = "Dəyişiklikləri yadda saxla";
-    save.onclick = () => saveAdminProduct(product.id);
-    const remove = document.createElement("button");
-remove.className = "add";
-remove.textContent = "🗑 Məhsulu sil";
-remove.style.background = "#b91c1c";
-remove.style.color = "white";
-remove.style.marginTop = "8px";
-remove.onclick = () => deleteAdminProduct(product.id, product.name);
-
-    box.append(
-  title, priceLabel, price, stockLabel, stock,
-  ...Object.values(sizeInputs),
-...Object.values(colorInputs),
-activeLabel, save, remove
-);
-    container.append(box);
-  });
-
-  const logout = document.createElement("button");
-  logout.className = "add";
-  logout.textContent = "Admin hesabından çıx";
-  logout.onclick = adminLogout;
-  container.append(logout);
 }
 
 
@@ -2638,7 +2472,8 @@ if(availableColors.length === 0 ||
     container.append(card);
   });
 }
-console.log("KOVEX Supabase connected");
+
+  console.log("KOVEX Supabase connected");
  function updateFixedProductSizes(id){
   const select = document.getElementById("size" + id);
   if(!select) return;
