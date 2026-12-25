@@ -1633,8 +1633,16 @@ try{localStorage.setItem("kovexCart",JSON.stringify(cart));}catch(e){}
 }
 
 function addToCart(id){
-  const size = document.getElementById("size"+id).value;
-  const color = document.getElementById("color"+id).value;
+  const sizeElement = document.getElementById("size" + id);
+  const colorElement = document.getElementById("color" + id);
+
+  if(!sizeElement || !colorElement){
+    alert("Ölçü və ya rəng seçimi tapılmadı.");
+    return;
+  }
+
+  const size = sizeElement.value;
+  const color = colorElement.value;
 
   if(id >= 4){
     if(!stockLoaded){
@@ -1643,21 +1651,40 @@ function addToCart(id){
     }
 
     const sizeStock = sizeStockById[id] || {};
-const available = Object.keys(sizeStock).length > 0
-  ? Number(sizeStock[size] || 0)
-  : Number(stockById[id] || 0);
-    const found = cart.find(x => x.id === id && x.size === size && x.color === color);
+    const colorStock = colorStockById[id] || {};
+
+    const availableSize = Object.keys(sizeStock).length > 0
+      ? Number(sizeStock[size] || 0)
+      : Number(stockById[id] || 0);
+
+    const availableColor = Number(colorStock[color] || 0);
+
+    const found = cart.find(x =>
+      x.id === id && x.size === size && x.color === color
+    );
+
     const currentQty = found ? found.qty : 0;
 
-    if(available <= 0 || currentQty >= available){
+    if(availableSize <= 0 || currentQty >= availableSize){
       alert("Bu ölçü stokda yoxdur və ya kifayət qədər stok qalmayıb!");
+      return;
+    }
+
+    if(availableColor <= 0 || currentQty >= availableColor){
+      alert("Bu rəng stokda yoxdur və ya kifayət qədər stok qalmayıb!");
       return;
     }
   }
 
-  const found = cart.find(x => x.id === id && x.size === size && x.color === color);
-  if(found){found.qty++;}
-  else{cart.push({id,size,color,qty:1});}
+  const found = cart.find(x =>
+    x.id === id && x.size === size && x.color === color
+  );
+
+  if(found){
+    found.qty++;
+  } else {
+    cart.push({id, size, color, qty:1});
+  }
 
   saveCart();
   renderCart();
@@ -1919,10 +1946,7 @@ async function loadAdminProducts(){
   const container = document.getElementById("adminProducts");
   container.textContent = "Məhsullar yüklənir...";
 
-  const { data, error } = await supabaseClient
-    .from("kovex_products")
-    .select("id, name, price, stock, is_active, image_url, size_stock")
-.order("id");
+  .select("id, name, price, stock, is_active, image_url, size_stock, color_stock")
 
   if(error){
     container.textContent = "Məhsulları yükləmək mümkün olmadı.";
@@ -1962,6 +1986,34 @@ async function loadAdminProducts(){
   input.placeholder = size + " ölçüsü stok sayı";
   sizeStockInputs[size] = input;
 });
+  const colorInputs = {};
+const availableColors = [
+  "Black","White","Grey","Red","Blue","Green",
+  "Yellow","Pink","Brown","Beige","Purple","Orange"
+];
+
+availableColors.forEach(color => {
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "0";
+  input.step = "1";
+  input.id = "adminColorStock" + product.id + color;
+  input.value = Number((product.color_stock || {})[color] || 0);
+  input.placeholder = color + " rənginin stok sayı";
+  colorInputs[color] = input;
+});
+  const colorStockInputs = {};
+
+["Black","White","Grey","Red","Blue","Green","Yellow","Pink","Brown","Beige","Purple","Orange"].forEach(color => {
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "0";
+  input.step = "1";
+  input.value = "0";
+  input.id = "newColorStock" + color;
+  input.placeholder = color + " rənginin stok sayı";
+  colorStockInputs[color] = input;
+});
 
   const image = document.createElement("input");
 image.id = "newProductImage";
@@ -1973,7 +2025,12 @@ image.accept = "image/*";
   addButton.textContent = "Məhsulu əlavə et";
   addButton.onclick = saveNewProduct;
 
-  addBox.append(heading, name, price, stock, ...Object.values(sizeStockInputs), image, addButton);
+  addBox.append(
+  heading, name, price, stock,
+  ...Object.values(sizeStockInputs),
+  ...Object.values(colorStockInputs),
+  image, addButton
+);
   container.append(addBox);
 
   data.forEach(product => {
@@ -2043,7 +2100,8 @@ remove.onclick = () => deleteAdminProduct(product.id, product.name);
     box.append(
   title, priceLabel, price, stockLabel, stock,
   ...Object.values(sizeInputs),
-  activeLabel, save, remove
+...Object.values(colorInputs),
+activeLabel, save, remove
 );
     container.append(box);
   });
@@ -2069,6 +2127,13 @@ async function saveNewProduct(){
       document.getElementById("newSizeStock" + size).value
     );
   });
+  const color_stock = {};
+
+["Black","White","Grey","Red","Blue","Green","Yellow","Pink","Brown","Beige","Purple","Orange"].forEach(color => {
+  color_stock[color] = Number(
+    document.getElementById("newColorStock" + color).value
+  );
+});
 
   const imageFile = document.getElementById("newProductImage").files[0];
 
@@ -2113,13 +2178,14 @@ async function saveNewProduct(){
   const { error } = await supabaseClient
     .from("kovex_products")
     .insert([{
-  name,
-  price,
-  stock,
-  size_stock,
-  is_active: true,
-  image_url
-}]);
+      name,
+      price,
+      stock,
+      size_stock,
+      color_stock,
+      is_active: true,
+      image_url
+    }]);
 
   if(error){
     alert("Məhsul əlavə edilmədi: " + error.message);
@@ -2131,29 +2197,44 @@ async function saveNewProduct(){
   await loadDynamicProducts();
 }
 
-
 async function saveAdminProduct(id){
   const price = Number(document.getElementById("adminPrice" + id).value);
   const stock = Number(document.getElementById("adminStock" + id).value);
-    const size_stock = {};
+
+  const size_stock = {};
 
   ["S","M","L","XL","XXL","L/XL"].forEach(size => {
     const input = document.getElementById("adminSizeStock" + id + size);
-    if (input) {
+    if(input){
       size_stock[size] = Number(input.value);
     }
   });
+
+  const color_stock = {};
+
+  ["Black","White","Grey","Red","Blue","Green","Yellow","Pink","Brown","Beige","Purple","Orange"].forEach(color => {
+    const input = document.getElementById("adminColorStock" + id + color);
+    if(input){
+      color_stock[color] = Number(input.value);
+    }
+  });
+
   const is_active = document.getElementById("adminActive" + id).checked;
 
+  const invalidColorStock = Object.values(color_stock).some(
+    value => !Number.isInteger(value) || value < 0
+  );
+
   if(!Number.isFinite(price) || price < 0 ||
-     !Number.isInteger(stock) || stock < 0){
+     !Number.isInteger(stock) || stock < 0 ||
+     invalidColorStock){
     alert("Qiymət və stok düzgün daxil edilməlidir.");
     return;
   }
 
   const { error } = await supabaseClient
     .from("kovex_products")
-    .update({ price, stock, size_stock, is_active })
+    .update({ price, stock, size_stock, color_stock, is_active })
     .eq("id", id);
 
   if(error){
@@ -2162,7 +2243,7 @@ async function saveAdminProduct(id){
   }
 
   alert("Dəyişikliklər yadda saxlanıldı!");
-    await loadStock();
+  await loadStock();
   await loadAdminProducts();
 }
 
@@ -2451,7 +2532,7 @@ async function loadDynamicProducts(){
 
   const { data, error } = await supabaseClient
     .from("kovex_products")
-.select("id, name, price, stock, is_active, image_url, size_stock")
+    .select("id, name, price, stock, is_active, image_url, size_stock, color_stock")
     .gt("id", 6)
     .eq("is_active", true)
     .order("id");
@@ -2519,13 +2600,30 @@ const sizeStock = product.size_stock || {};
 });
 
     const color = document.createElement("select");
-    color.id = "color" + id;
-    ["Black","White","Grey"].forEach(value => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value;
-      color.append(option);
-    });
+color.id = "color" + id;
+
+const colorStock = product.color_stock || {};
+colorStockById[id] = colorStock;
+
+const availableColors = Object.keys(colorStock);
+
+availableColors.forEach(value => {
+  const quantity = Number(colorStock[value] || 0);
+
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = quantity > 0
+    ? value + " — " + quantity + " ədəd"
+    : value + " — STOKDA YOXDUR";
+
+  option.disabled = quantity <= 0;
+  color.append(option);
+});
+
+if(availableColors.length === 0 ||
+   !availableColors.some(value => Number(colorStock[value]) > 0)){
+  color.disabled = true;
+}
 
     const button = document.createElement("button");
     button.className = "add";
@@ -2768,10 +2866,11 @@ reviewObserver.observe(document.body, {
 });
 
 initializeKovexReviews();  
+  let colorStockById = {};  
 async function loadStock(){
   const { data, error } = await supabaseClient
     .from("kovex_products")
-    .select("id, price, stock, is_active, size_stock")
+    .select("id, price, stock, is_active, size_stock, color_stock")
 
   if(error){
     console.error("Stock error:", error);
@@ -2799,6 +2898,7 @@ async function loadStock(){
     stockById[product.id] =
       product.is_active ? product.stock : 0;
     sizeStockById[product.id] = product.size_stock || {};
+    colorStockById[product.id] = product.color_stock || {};
     if(product.id >= 4 && product.id <= 6){
   updateFixedProductSizes(product.id);
 }
