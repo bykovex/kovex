@@ -1946,7 +1946,9 @@ async function loadAdminProducts(){
   const container = document.getElementById("adminProducts");
   container.textContent = "Məhsullar yüklənir...";
 
-  .select("id, name, price, stock, is_active, image_url, size_stock, color_stock")
+const { data, error } = await supabaseClient
+  .from("kovex_products")
+  .select("id, name, price, stock, is_active, image_url, size_stock, color_stock");
 
   if(error){
     container.textContent = "Məhsulları yükləmək mümkün olmadı.";
@@ -1987,6 +1989,7 @@ async function loadAdminProducts(){
   sizeStockInputs[size] = input;
 });
   const colorInputs = {};
+
 const availableColors = [
   "Black","White","Grey","Red","Blue","Green",
   "Yellow","Pink","Brown","Beige","Purple","Orange"
@@ -2002,6 +2005,7 @@ availableColors.forEach(color => {
   input.placeholder = color + " rənginin stok sayı";
   colorInputs[color] = input;
 });
+  
   const colorStockInputs = {};
 
 ["Black","White","Grey","Red","Blue","Green","Yellow","Pink","Brown","Beige","Purple","Orange"].forEach(color => {
