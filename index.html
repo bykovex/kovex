@@ -1259,6 +1259,40 @@ body.cart-open{overflow:hidden}
   padding: 8px !important;
   height: 36px;
   font-size: 12px !important;
+} 
+
+/* KOVEX PRODUCT ACTION BUTTONS */
+
+.product-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.product-actions button {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 5px !important;
+  margin: 0 !important;
+  background: #222 !important;
+  color: #a6ff00 !important;
+  border: 1px solid #a6ff00 !important;
+  border-radius: 5px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+}
+
+.product-actions {
+  grid-column: 2;
+}
+
+.product .add {
+  grid-column: 2;
+  width: 100%;
+  margin-top: 10px;
 }  
   
 </style>
@@ -2580,6 +2614,25 @@ async function loadProductReviews(productId, section) {
     item.append(stars, name, comment);
     container.appendChild(item);
   });
+}
+
+function getProductActionRow(card) {
+  let row = card.querySelector(".product-actions");
+
+  if (!row) {
+    row = document.createElement("div");
+    row.className = "product-actions";
+
+    const addButton = card.querySelector(".add");
+
+    if (addButton) {
+      addButton.insertAdjacentElement("beforebegin", row);
+    } else {
+      card.appendChild(row);
+    }
+  }
+
+  return row;
 }  
 
 function addReviewUI(card, productId) {
@@ -2590,7 +2643,7 @@ function addReviewUI(card, productId) {
 openButton.textContent = "✍️ Rəy yaz";
 openButton.style.cssText = "width:100%;padding:6px 4px;margin-top:5px;background:#222;color:#a6ff00;border:1px solid #a6ff00;border-radius:4px;font-size:10px;font-weight:700;line-height:1.2;";
 
-  card.appendChild(openButton);
+  getProductActionRow(card).appendChild(openButton);
 
   const popup = document.createElement("div");
   popup.className = "kovex-reviews";
@@ -3076,12 +3129,7 @@ function initializeProductDetails(){
 
     button.addEventListener("click", () => openProductDetail(card));
 
-    const addButton = card.querySelector(".add");
-    if(addButton){
-      addButton.insertAdjacentElement("beforebegin", button);
-    }else{
-      card.appendChild(button);
-    }
+    getProductActionRow(card).appendChild(button);
   });
 }
 
