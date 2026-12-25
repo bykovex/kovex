@@ -1403,6 +1403,51 @@ body.cart-open{overflow:hidden}
   width: 100%;
   padding: 9px !important;
   font-size: 12px !important;
+}
+
+/* KOVEX ADMIN MOBILE WIDTH FIX */
+
+#adminSection,
+#adminSection .cart,
+#adminProducts,
+.admin-new-product {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#adminSection {
+  overflow-x: hidden !important;
+}
+
+#adminProducts * {
+  box-sizing: border-box !important;
+  max-width: 100%;
+}
+
+#adminProducts input,
+#adminProducts select,
+#adminProducts button {
+  min-width: 0 !important;
+}
+
+.admin-stock-grid {
+  width: 100% !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.admin-stock-grid input {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+@media (max-width: 480px) {
+  #adminProducts > div {
+    padding: 9px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
 }  
   
 </style>
