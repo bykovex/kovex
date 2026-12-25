@@ -1284,6 +1284,27 @@ body.cart-open{overflow:hidden}
 
 </div>
 </section>
+<section class="section" id="orderTracking">
+  <div class="section-top">
+    <h2>SİFARİŞİ İZLƏ</h2>
+  </div>
+
+  <div class="cart">
+    <p class="muted">
+      Sifariş kodunu və telefon nömrəni daxil edərək sifarişinin vəziyyətini öyrən.
+    </p>
+
+    <label for="trackingCode">Sifariş kodu</label>
+    <input id="trackingCode" type="text" placeholder="KX-XXXXXX">
+
+    <label for="trackingPhone">Telefon nömrəsi</label>
+    <input id="trackingPhone" type="tel" placeholder="+994">
+
+    <button class="add" type="button" onclick="trackOrder()">SİFARİŞİ YOXLА</button>
+
+    <p id="trackingResult" class="muted" aria-live="polite"></p>
+  </div>
+</section>  
 <section class="section" id="favoritesSection">
   <div class="section-top">
     <h2>FAVORİTLƏRİM ♥</h2>
@@ -1576,7 +1597,10 @@ message+=(lang==="az"?"Miqdar: ":"Quantity: ")+"x"+item.qty+"\n";
 message+=(lang==="az"?"Qiymət: ":"Price: ")+(price?price+" AZN":(lang==="az"?"Dəqiqləşdiriləcək":"To be confirmed"))+"\n\n";
 });
 
-
+const orderCode = "KX-" + Math.random()
+  .toString(36)
+  .substring(2, 8)
+  .toUpperCase();
 const total=cart.reduce((sum,item)=>sum+(prices[item.id]||0)*item.qty,0);
 
 const orderItems = cart.map(item => ({
@@ -1591,9 +1615,13 @@ const orderItems = cart.map(item => ({
 const { error: orderError } = await supabaseClient
   .from("kovex_orders")
   .insert([{
+    order_code: orderCode,
+    status: "Yeni",
+    items: orderItems,
     customer_name: name,
     customer_phone: phone,
     delivery_address: address,
+    order_code: orderCode,
     items: orderItems,
     total: total
   }]);
@@ -1606,6 +1634,7 @@ if(orderError){
 
 
 message+=(lang==="az"?"ÜMUMİ MƏBLƏĞ: ":"TOTAL: ")+total+" AZN";
+message += "\n" + (lang==="az" ? "SİFARİŞ KODU: " : "ORDER CODE: ") + orderCode;  
 message+="\n\n"+(lang==="az"?"Ad: ":"Name: ")+name;
 message+="\n"+(lang==="az"?"Telefon: ":"Phone: ")+phone;
 message+="\n"+(lang==="az"?"Ünvan: ":"Address: ")+address;
@@ -1618,6 +1647,41 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+async function trackOrder(){
+  const code = document.getElementById("trackingCode").value.trim();
+  const phone = document.getElementById("trackingPhone").value.trim();
+  const result = document.getElementById("trackingResult");
+
+  if(!code || !phone){
+    result.textContent = "Sifariş kodunu və telefon nömrəsini daxil et.";
+    return;
+  }
+
+  result.textContent = "Yoxlanılır...";
+
+  const { data, error } = await supabaseClient.rpc("track_kovex_order", {
+    p_order_code: code,
+    p_phone: phone
+  });
+
+  if(error){
+    console.error(error);
+    result.textContent = "Sifarişi yoxlamaq mümkün olmadı. Yenidən cəhd et.";
+    return;
+  }
+
+  if(!data || data.length === 0){
+    result.textContent = "Sifariş tapılmadı. Kod və telefon nömrəsini yoxla.";
+    return;
+  }
+
+  const order = data[0];
+
+  result.textContent =
+    "Sifariş kodu: " + order.order_code +
+    " · Status: " + (order.status || "Yeni");
+}  
 
 async function adminLogin(){
   const email = document.getElementById("adminEmail").value.trim();
