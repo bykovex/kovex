@@ -1851,10 +1851,11 @@ function applyProductFilters(){
     );
 
     const colorMatch = !color || (
-      colorSelect &&
-      Array.from(colorSelect.options).some(option =>
-        option.value === color && !
-    );
+  colorSelect &&
+  Array.from(colorSelect.options).some(option =>
+    option.value === color && !option.disabled
+  )
+);
 
     const searchMatch = text.includes(query);
     const minMatch = minPrice === "" || price >= Number(minPrice);
