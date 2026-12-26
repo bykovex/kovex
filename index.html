@@ -3426,8 +3426,8 @@ function renderFavorites(){
 
   favorites.forEach(id=>{
     const original=document.querySelector(
-      '#products .product .add[onclick*="addToCart('+id+')"]'
-    )?.closest(".product");
+  '#products .favorite-btn[data-product-id="'+id+'"]'
+)?.closest(".product");
 
     if(!original) return;
 
