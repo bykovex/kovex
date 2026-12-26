@@ -1680,7 +1680,7 @@ body.cart-open{overflow:hidden}
 </section>
 <section class="section" id="orderTracking">
   <div class="section-top">
-    <h2>SİFARİŞİ İZLƏ</h2>
+    <h2 data-az="SİFARİŞİ İZLƏ" data-en="TRACK ORDER">SİFARİŞİ İZLƏ</h2>
   </div>
 
   <div class="cart">
@@ -2175,13 +2175,16 @@ async function trackOrder(){
   const code = document.getElementById("trackingCode").value.trim();
   const phone = document.getElementById("trackingPhone").value.trim();
   const result = document.getElementById("trackingResult");
+  const az = lang === "az";
 
   if(!code || !phone){
-    result.textContent = "Sifariş kodunu və telefon nömrəsini daxil et.";
+    result.textContent = az
+      ? "Sifariş kodunu və telefon nömrəsini daxil et."
+      : "Enter your order code and phone number.";
     return;
   }
 
-  result.textContent = "Yoxlanılır...";
+  result.textContent = az ? "Yoxlanılır..." : "Checking...";
 
   const { data, error } = await supabaseClient.rpc("track_kovex_order", {
     p_order_code: code,
@@ -2190,21 +2193,34 @@ async function trackOrder(){
 
   if(error){
     console.error(error);
-    result.textContent = "Sifarişi yoxlamaq mümkün olmadı. Yenidən cəhd et.";
+    result.textContent = az
+      ? "Sifarişi yoxlamaq mümkün olmadı. Yenidən cəhd et."
+      : "Could not check the order. Please try again.";
     return;
   }
 
   if(!data || data.length === 0){
-    result.textContent = "Sifariş tapılmadı. Kod və telefon nömrəsini yoxla.";
+    result.textContent = az
+      ? "Sifariş tapılmadı. Kod və telefon nömrəsini yoxla."
+      : "Order not found. Check your code and phone number.";
     return;
   }
 
   const order = data[0];
 
+  const statuses = {
+    "Yeni": az ? "Yeni" : "New",
+    "Hazırlanır": az ? "Hazırlanır" : "Preparing",
+    "Göndərildi": az ? "Göndərildi" : "Shipped",
+    "Çatdırıldı": az ? "Çatdırıldı" : "Delivered",
+    "Ləğv edildi": az ? "Ləğv edildi" : "Cancelled"
+  };
+
   result.textContent =
-    "Sifariş kodu: " + order.order_code +
-    " · Status: " + (order.status || "Yeni");
-}  
+    (az ? "Sifariş kodu: " : "Order code: ") + order.order_code +
+    " · " + (az ? "Status: " : "Status: ") +
+    (statuses[order.status] || order.status || (az ? "Yeni" : "New"));
+}
 
 async function adminLogin(){
   const email = document.getElementById("adminEmail").value.trim();
