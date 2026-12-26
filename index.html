@@ -1723,7 +1723,7 @@ body.cart-open{overflow:hidden}
 <div id="cartBottom" hidden>
 <div class="total"><span data-az="Məhsul sayı" data-en="Items">Məhsul sayı</span><span id="totalCount">0</span></div>
 <div class="total">
-<span>Ümumi məbləğ</span>
+<span data-az="Ümumi məbləğ" data-en="Total amount">Ümumi məbləğ</span>
 <span id="cartTotal">0 AZN</span>
 </div>
   <p class="checkout-note" data-az="Məhsulların qiyməti sifariş zamanı WhatsApp-da dəqiqləşdiriləcək." data-en="Product prices will be confirmed on WhatsApp when ordering.">Məhsulların qiyməti sifariş zamanı WhatsApp-da dəqiqləşdiriləcək.</p>
@@ -1853,8 +1853,7 @@ function applyProductFilters(){
     const colorMatch = !color || (
       colorSelect &&
       Array.from(colorSelect.options).some(option =>
-        option.value === color && !option.disabled
-      )
+        option.value === color && !
     );
 
     const searchMatch = text.includes(query);
