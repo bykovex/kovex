@@ -2942,18 +2942,18 @@ async function loadDynamicProducts(){
 size.id = "size" + id;
 const sizeStock = product.size_stock || {};
 
-["S","M","L","XL","XXL"].forEach(value => {
+Object.entries(sizeStock).forEach(([value, quantity]) => {
+  if(Number(quantity) <= 0) return;
+
   const option = document.createElement("option");
   option.value = value;
-
-  const quantity = Number(sizeStock[value] || 0);
-  option.textContent = quantity > 0
-    ? value
-    : value + " — STOKDA YOXDUR";
-
-  option.disabled = quantity <= 0;
+  option.textContent = value + " · " + quantity + " ədəd";
   size.append(option);
 });
+
+if(size.options.length === 0){
+  size.disabled = true;
+}
 
     const color = document.createElement("select");
 color.id = "color" + id;
@@ -2992,25 +2992,27 @@ if(availableColors.length === 0 ||
 }
 
   console.log("KOVEX Supabase connected");
- function updateFixedProductSizes(id){
+function updateFixedProductSizes(id){
   const select = document.getElementById("size" + id);
   if(!select) return;
 
   const sizes = sizeStockById[id] || {};
   select.innerHTML = "";
 
-  ["S","M","L","XL","XXL","L/XL"].forEach(size => {
-    const quantity = Number(sizes[size] || 0);
-    const option = document.createElement("option");
+  Object.entries(sizes)
+    .filter(([size, quantity]) => Number(quantity) > 0)
+    .forEach(([size, quantity]) => {
+      const option = document.createElement("option");
+      option.value = size;
+      option.textContent = size + " · " + quantity + " ədəd";
+      select.append(option);
+    });
 
-    option.value = size;
-    option.textContent = quantity > 0
-      ? size + " · " + quantity + " ədəd"
-      : size + " — STOKDA YOXDUR";
-
-    option.disabled = quantity <= 0;
-    select.append(option);
-  });
+  if(select.options.length === 0){
+    select.disabled = true;
+  } else {
+    select.disabled = false;
+  }
 } 
 
 function updateFixedProductColors(id){
