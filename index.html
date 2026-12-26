@@ -2995,7 +2995,8 @@ if(availableColors.length === 0 ||
     button.onclick = () => addToCart(id);
 
     card.append(title, price, stock, size, color, button);
-    container.append(card);
+addFavoriteButton(card, id);
+container.append(card);
   });
 }
 
