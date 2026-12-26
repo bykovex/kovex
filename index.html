@@ -3264,9 +3264,19 @@ async function loadStock(){
     .select("id, price, stock, is_active, size_stock, color_stock")
 
   if(error){
-    console.error("Stock error:", error);
-    return;
-  }
+  console.error("Stock error:", error);
+
+  [4,5,6].forEach(id => {
+    const el = document.getElementById("stock" + id);
+    if(el){
+      el.textContent = "STOK XƏTASI: " + error.message;
+      el.style.color = "#ef4444";
+    }
+  });
+
+  alert("Stok yüklənmədi: " + error.message);
+  return;
+}
   [4,5,6].forEach(id => {
   const card = document.getElementById("product" + id);
   if(!card) return;
