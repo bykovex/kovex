@@ -1796,6 +1796,19 @@ body.cart-open{overflow:hidden}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var prices = {};
+var cart = JSON.parse(localStorage.getItem("kovexCart") || "[]");
+
+var products = {
+  4: "SMOG Relaxed Fit Sweatshirt",
+  5: "Racing Flag 27 Sweatshirt",
+  6: "Looking Fot Miracles Sweatshirt"
+};
+
+var lang = "az";
+
+function saveCart(){
+  localStorage.setItem("kovexCart", JSON.stringify(cart));
+}  
 
 function searchProducts(){
   applyProductFilters();
