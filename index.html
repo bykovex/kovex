@@ -1670,39 +1670,6 @@ body.cart-open{overflow:hidden}
 </article>
 
 
-<article class="product">
-<div class="product-art"><small>KX / 01</small><span>HOODIE</span></div>
-<h3>Oversized Hoodie</h3>
-<p data-az="Gündəlik streetwear görünüşü" data-en="Everyday streetwear look">Gündəlik streetwear görünüşü</p>
-<label data-az="Ölçü" data-en="Size">Ölçü</label>
-<select id="size1"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select>
-<label data-az="Rəng" data-en="Color">Rəng</label>
-<select id="color1"><option>Black</option><option>White</option><option>Grey</option></select>
-<button class="add" onclick="addToCart(1)" data-az="Səbətə əlavə et" data-en="Add to cart">Səbətə əlavə et</button>
-</article>
-
-<article class="product">
-<div class="product-art"><small>KX / 02</small><span>SWEAT</span></div>
-<h3>Core Sweatshirt</h3>
-<p data-az="Minimal və rahat dizayn" data-en="Minimal and comfortable design">Minimal və rahat dizayn</p>
-<label data-az="Ölçü" data-en="Size">Ölçü</label>
-<select id="size2"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select>
-<label data-az="Rəng" data-en="Color">Rəng</label>
-<select id="color2"><option>Black</option><option>White</option><option>Grey</option></select>
-<button class="add" onclick="addToCart(2)" data-az="Səbətə əlavə et" data-en="Add to cart">Səbətə əlavə et</button>
-</article>
-
-<article class="product">
-<div class="product-art"><small>KX / 03</small><span>DAILY</span></div>
-<h3>Daily Tee</h3>
-<p data-az="Sadə, təmiz, gündəlik stil" data-en="Simple, clean, everyday style">Sadə, təmiz, gündəlik stil</p>
-<label data-az="Ölçü" data-en="Size">Ölçü</label>
-<select id="size3"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select>
-<label data-az="Rəng" data-en="Color">Rəng</label>
-<select id="color3"><option>Black</option><option>White</option><option>Grey</option></select>
-<button class="add" onclick="addToCart(3)" data-az="Səbətə əlavə et" data-en="Add to cart">Səbətə əlavə et</button>
-</article>
-
 <div id="dynamicProducts" style="display:contents"></div>
 
 </div>
@@ -1994,14 +1961,28 @@ function changeQty(index,amount){
       return;
     }
 
+    // Ölçü stokunu yoxla
     const sizeStock = sizeStockById[item.id] || {};
-const available = Object.keys(sizeStock).length > 0
-  ? Number(sizeStock[item.size] || 0)
-  : Number(stockById[item.id] || 0);
 
-    if(item.qty >= available){
+    const availableSize = Object.keys(sizeStock).length > 0
+      ? Number(sizeStock[item.size] || 0)
+      : Number(stockById[item.id] || 0);
+
+    if(item.qty >= availableSize){
       alert("Bu ölçüdən kifayət qədər stok yoxdur!");
       return;
+    }
+
+    // Rəng stokunu yoxla
+    const colorStock = colorStockById[item.id] || {};
+
+    if(Object.keys(colorStock).length > 0){
+      const availableColor = Number(colorStock[item.color] || 0);
+
+      if(item.qty >= availableColor){
+        alert("Bu rəngdən kifayət qədər stok yoxdur!");
+        return;
+      }
     }
   }
 
@@ -2130,16 +2111,14 @@ const orderItems = cart.map(item => ({
 const { error: orderError } = await supabaseClient
   .from("kovex_orders")
   .insert([{
-    order_code: orderCode,
-    status: "Yeni",
-    items: orderItems,
-    customer_name: name,
-    customer_phone: phone,
-    delivery_address: address,
-    order_code: orderCode,
-    items: orderItems,
-    total: total
-  }]);
+  order_code: orderCode,
+  status: "Yeni",
+  items: orderItems,
+  customer_name: name,
+  customer_phone: phone,
+  delivery_address: address,
+  total: total
+}]);
 
 if(orderError){
   alert("Sifarişi yadda saxlamaq mümkün olmadı. Yenidən cəhd et.");
@@ -2154,7 +2133,9 @@ message+="\n\n"+(lang==="az"?"Ad: ":"Name: ")+name;
 message+="\n"+(lang==="az"?"Telefon: ":"Phone: ")+phone;
 message+="\n"+(lang==="az"?"Ünvan: ":"Address: ")+address;
 
-window.open("https://wa.me/994772517899?text="+encodeURIComponent(message),"_blank");
+const whatsappUrl = "https://wa.me/994772517899?text=" + encodeURIComponent(message);
+
+window.location.href = whatsappUrl;
 }
 const SUPABASE_URL = "https://lwrqcrmtlqyqfnkfckch.supabase.co";
 const SUPABASE_KEY = "sb_publishable_k92rLlWSEtGd_pSs8Y2T7A_w9hB6b-i";
@@ -2255,7 +2236,7 @@ async function saveNewProduct(){
 
   const size_stock = {};
 
-  ["S","M","L","XL","XXL"].forEach(size => {
+  ["S","M","L","XL","XXL","L/XL"].forEach(size => {
     size_stock[size] = Number(
       document.getElementById("newSizeStock" + size).value
     );
@@ -3330,6 +3311,10 @@ loadStock().catch(error => {
   alert("LOAD STOCK XƏTASI: " + error.message);
   console.error("LOAD STOCK XƏTASI:", error);
 });
+
+loadDynamicProducts().catch(error => {
+  console.error("DYNAMIC PRODUCTS XƏTASI:", error);
+});  
   
 function toggleCart(){
  const section=document.getElementById("cartSection");
