@@ -3261,6 +3261,7 @@ initializeKovexReviews();
   let stockById = {};
   let sizeStockById = {};
   let colorStockById = {};  
+  
 async function loadStock(){
   const { data, error } = await supabaseClient
     .from("kovex_products")
@@ -3324,9 +3325,11 @@ async function loadStock(){
   renderCart();
 }
 
-loadStock();
-loadDynamicProducts();
-renderCart();
+loadStock().catch(error => {
+  alert("LOAD STOCK XƏTASI: " + error.message);
+  console.error("LOAD STOCK XƏTASI:", error);
+});
+  
 function toggleCart(){
  const section=document.getElementById("cartSection");
  section.hidden=!section.hidden;
@@ -3337,7 +3340,8 @@ function closeCart(){
  document.getElementById("cartSection").hidden=true;
  document.body.classList.remove("cart-open");
 } 
-let kovexFavorites = JSON.parse(localStorage.getItem("kovexFavorites") || "[]");  
+let kovexFavorites = JSON.parse(localStorage.getItem("kovexFavorites") || "[]");
+  
 function toggleFavorite(id,button){
   id=String(id);
 
