@@ -1448,6 +1448,56 @@ body.cart-open{overflow:hidden}
     margin-left: 0 !important;
     margin-right: 0 !important;
   }
+} 
+
+/* KOVEX FILTER PANEL */
+.kovex-filters {
+  background: #111;
+  border: 1px solid #292929;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.kovex-filters h3 {
+  grid-column: 1 / -1;
+  color: #a6ff00;
+  font-size: 13px;
+  margin: 0 0 3px;
+}
+
+.kovex-filters select,
+.kovex-filters input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  background: #080808;
+  color: #fff;
+  border: 1px solid #333;
+  border-radius: 5px;
+  padding: 7px;
+  font-size: 12px;
+}
+
+.filter-price {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.kovex-filters button {
+  grid-column: 1 / -1;
+  background: #a6ff00;
+  color: #080808;
+  border: 0;
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 800;
 }  
   
 </style>
@@ -1518,6 +1568,54 @@ body.cart-open{overflow:hidden}
 <div class="section-top">
 <h2 data-az="Məhsullar" data-en="Products">Məhsullar</h2>
 <span class="muted">01 — 06</span>
+</div>
+
+<div class="kovex-filters">
+
+  <h3>MƏHSULLARI FİLTRLƏ</h3>
+
+  <select id="filterSize">
+    <option value="">Bütün ölçülər</option>
+    <option value="S">S</option>
+    <option value="M">M</option>
+    <option value="L">L</option>
+    <option value="XL">XL</option>
+    <option value="XXL">XXL</option>
+    <option value="L/XL">L/XL</option>
+  </select>
+
+  <select id="filterColor">
+    <option value="">Bütün rənglər</option>
+    <option value="Black">Black</option>
+    <option value="White">White</option>
+    <option value="Grey">Grey</option>
+    <option value="Red">Red</option>
+    <option value="Blue">Blue</option>
+    <option value="Green">Green</option>
+    <option value="Yellow">Yellow</option>
+    <option value="Pink">Pink</option>
+    <option value="Brown">Brown</option>
+    <option value="Beige">Beige</option>
+    <option value="Purple">Purple</option>
+    <option value="Orange">Orange</option>
+  </select>
+
+  <div class="filter-price">
+    <input type="number" id="minPrice" placeholder="Min AZN">
+    <input type="number" id="maxPrice" placeholder="Max AZN">
+  </div>
+
+  <select id="sortProducts">
+    <option value="">Standart sıralama</option>
+    <option value="price-asc">Əvvəl ucuz</option>
+    <option value="price-desc">Əvvəl bahalı</option>
+    <option value="newest">Ən yeni məhsullar</option>
+  </select>
+
+  <button type="button" onclick="resetProductFilters()">
+    Filtrləri sıfırla
+  </button>
+
 </div>
 
 <div class="products">
@@ -1730,39 +1828,95 @@ body.cart-open{overflow:hidden}
 <a class="whatsapp" href="https://wa.me/994772517899" target="_blank">WhatsApp</a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+
 function searchProducts(){
+  applyProductFilters();
+}
+
+function applyProductFilters(){
+
   const query = document.getElementById("productSearch").value.toLowerCase().trim();
+  const size = document.getElementById("filterSize").value;
+  const color = document.getElementById("filterColor").value;
+  const minPrice = document.getElementById("minPrice").value;
+  const maxPrice = document.getElementById("maxPrice").value;
+  const sort = document.getElementById("sortProducts").value;
 
-  document.querySelectorAll("#products .product").forEach(product => {
-    const text = product.textContent.toLowerCase();
-    product.style.display = text.includes(query) ? "" : "none";
+  const container = document.querySelector("#products .products");
+  const cards = Array.from(container.querySelectorAll(".product"));
+
+  cards.forEach(card => {
+
+    const id = Number(card.id.replace("product", ""));
+    const text = card.textContent.toLowerCase();
+    const price = Number(prices[id] || 0);
+
+    const sizeSelect = card.querySelector('select[id^="size"]');
+    const colorSelect = card.querySelector('select[id^="color"]');
+
+    const sizeMatch = !size || (
+      sizeSelect &&
+      Array.from(sizeSelect.options).some(option =>
+        option.value === size && !option.disabled
+      )
+    );
+
+    const colorMatch = !color || (
+      colorSelect &&
+      Array.from(colorSelect.options).some(option =>
+        option.value === color && !option.disabled
+      )
+    );
+
+    const searchMatch = text.includes(query);
+    const minMatch = minPrice === "" || price >= Number(minPrice);
+    const maxMatch = maxPrice === "" || price <= Number(maxPrice);
+
+    card.style.display =
+      searchMatch && sizeMatch && colorMatch && minMatch && maxMatch
+        ? ""
+        : "none";
   });
+
+  cards.sort((a, b) => {
+    const idA = Number(a.id.replace("product", ""));
+    const idB = Number(b.id.replace("product", ""));
+
+    if(sort === "price-asc"){
+      return Number(prices[idA] || 0) - Number(prices[idB] || 0);
+    }
+
+    if(sort === "price-desc"){
+      return Number(prices[idB] || 0) - Number(prices[idA] || 0);
+    }
+
+    if(sort === "newest"){
+      return idB - idA;
+    }
+
+    return idA - idB;
+  });
+
+  cards.forEach(card => container.appendChild(card));
 }
-const products={
- 1:"Oversized Hoodie",
- 2:"Core Sweatshirt",
- 3:"Daily Tee",
- 4:"SMOG Relaxed Fit Sweatshirt - 15 AZN",
- 5:"Racing Flag 27 Sweatshirt - 18 AZN",
- 6:"Looking Fot Miracles Sweatshirt - 17 AZN"
-};
-const prices={
- 4:15,
- 5:18,
- 6:17
-};
-let cart=[];
-let lang="az";
 
-let stockById = {};
-let sizeStockById = {};
-let stockLoaded = false;
+function resetProductFilters(){
 
-try{cart=JSON.parse(localStorage.getItem("kovexCart")||"[]");}catch(e){cart=[];}
+  document.getElementById("filterSize").value = "";
+  document.getElementById("filterColor").value = "";
+  document.getElementById("minPrice").value = "";
+  document.getElementById("maxPrice").value = "";
+  document.getElementById("sortProducts").value = "";
+  document.getElementById("productSearch").value = "";
 
-function saveCart(){
-try{localStorage.setItem("kovexCart",JSON.stringify(cart));}catch(e){}
-}
+  applyProductFilters();
+}  
+
+document.getElementById("filterSize").addEventListener("change", applyProductFilters);
+document.getElementById("filterColor").addEventListener("change", applyProductFilters);
+document.getElementById("minPrice").addEventListener("input", applyProductFilters);
+document.getElementById("maxPrice").addEventListener("input", applyProductFilters);
+document.getElementById("sortProducts").addEventListener("change", applyProductFilters);  
 
 function addToCart(id){
   const sizeElement = document.getElementById("size" + id);
