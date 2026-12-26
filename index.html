@@ -1912,12 +1912,20 @@ function resetProductFilters(){
   applyProductFilters();
 }  
 
-document.getElementById("filterSize").addEventListener("change", applyProductFilters);
-document.getElementById("filterColor").addEventListener("change", applyProductFilters);
-document.getElementById("minPrice").addEventListener("input", applyProductFilters);
-document.getElementById("maxPrice").addEventListener("input", applyProductFilters);
-document.getElementById("sortProducts").addEventListener("change", applyProductFilters);  
+function setupProductFilterListeners(){
+  document.getElementById("filterSize").addEventListener("change", applyProductFilters);
+  document.getElementById("filterColor").addEventListener("change", applyProductFilters);
+  document.getElementById("minPrice").addEventListener("input", applyProductFilters);
+  document.getElementById("maxPrice").addEventListener("input", applyProductFilters);
+  document.getElementById("sortProducts").addEventListener("change", applyProductFilters);
+}
 
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", setupProductFilterListeners);
+} else {
+  setupProductFilterListeners();
+}  
+  
 function addToCart(id){
   const sizeElement = document.getElementById("size" + id);
   const colorElement = document.getElementById("color" + id);
