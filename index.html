@@ -3257,10 +3257,11 @@ reviewObserver.observe(document.body, {
 });
 
 initializeKovexReviews(); 
+  let prices = {};
   let stockLoaded = false;
   let stockById = {};
   let sizeStockById = {};
-  let colorStockById = {};  
+  let colorStockById = {}; 
   
 async function loadStock(){
   const { data, error } = await supabaseClient
