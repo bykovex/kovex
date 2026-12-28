@@ -2493,7 +2493,7 @@ async function loadAdminProducts(){
   image.accept = "image/*";
 
   const sizeStockInputs = {};
-  ["S","M","L","XL","XXL"].forEach(size => {
+["S","M","L","XL","XXL","L/XL"].forEach(size => {
     const input = document.createElement("input");
     input.id = "newSizeStock" + size;
     input.type = "number";
