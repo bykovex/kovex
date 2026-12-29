@@ -2222,7 +2222,7 @@ async function adminLogin(){
 }
 
 
-
+let newProductImageFiles = [];
 async function saveNewProduct(){
   const name = document.getElementById("newProductName").value.trim();
   const description = document.getElementById("newProductDescription").value.trim();
@@ -2243,9 +2243,7 @@ async function saveNewProduct(){
     );
   });
 
-  const imageFiles = Array.from(
-    document.getElementById("newProductImage").files
-  );
+  const imageFiles = newProductImageFiles;
 
   if(!name || !Number.isFinite(price) || price <= 0 ||
      !Number.isInteger(stock) || stock < 0){
@@ -2304,7 +2302,8 @@ async function saveNewProduct(){
     alert("Məhsul əlavə edilmədi: " + error.message);
     return;
   }
-
+  
+  newProductImageFiles = [];
   alert("Yeni məhsul uğurla əlavə edildi!");
   await loadAdminProducts();
   await loadDynamicProducts();
@@ -2497,6 +2496,24 @@ async function loadAdminProducts(){
   image.type = "file";
   image.accept = "image/*";
   image.multiple = true;
+
+  image.addEventListener("change", () => {
+  const selectedFiles = Array.from(image.files || []);
+
+  selectedFiles.forEach(file => {
+    const alreadyAdded = newProductImageFiles.some(existing =>
+      existing.name === file.name &&
+      existing.size === file.size &&
+      existing.lastModified === file.lastModified
+    );
+
+    if(!alreadyAdded){
+      newProductImageFiles.push(file);
+    }
+  });
+
+  image.value = "";
+});
 
   const sizeStockInputs = {};
 ["S","M","L","XL","XXL","L/XL"].forEach(size => {
