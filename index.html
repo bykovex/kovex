@@ -2455,7 +2455,7 @@ async function loadAdminProducts(){
 
   const { data, error } = await supabaseClient
     .from("kovex_products")
-    .select("id, name, price, stock, is_active, image_url, size_stock, color_stock")
+    .select("id, name, description, price, stock, is_active, image_url, size_stock, color_stock")
     .order("id");
 
   if(error){
@@ -2963,6 +2963,10 @@ async function loadDynamicProducts(){
     const title = document.createElement("h3");
     title.textContent = product.name;
 
+    const description = document.createElement("p");
+    description.textContent = product.description || "";
+    description.style.cssText = "color:#999;font-size:11px;line-height:1.5;margin:0 0 8px;";
+
     const price = document.createElement("p");
     price.textContent = product.price + " AZN";
 
@@ -2972,8 +2976,8 @@ async function loadDynamicProducts(){
       : "SATILIB";
 
     const size = document.createElement("select");
-size.id = "size" + id;
-const sizeStock = product.size_stock || {};
+    size.id = "size" + id;
+    const sizeStock = product.size_stock || {};
 
 Object.entries(sizeStock).forEach(([value, quantity]) => {
   if(Number(quantity) <= 0) return;
@@ -3019,7 +3023,7 @@ if(availableColors.length === 0 ||
     button.textContent = "Səbətə əlavə et";
     button.onclick = () => addToCart(id);
 
-    card.append(title, price, stock, size, color, button);
+    card.append(title, description, price, stock, size, color, button);
 addFavoriteButton(card, id);
 container.append(card);
   });
