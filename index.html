@@ -2383,7 +2383,25 @@ async function saveAdminProduct(id){
       .from("kovex-images")
       .getPublicUrl(filePath);
 
-    updateData.image_url = urlData.publicUrl;
+        const { data: productData, error: fetchError } = await supabaseClient
+      .from("kovex_products")
+      .select("image_urls,image_url")
+      .eq("id", id)
+      .single();
+
+    if(fetchError){
+      alert("Məhsul şəkilləri oxunmadı: " + fetchError.message);
+      return;
+    }
+
+    const existingImages = Array.isArray(productData.image_urls)
+      ? productData.image_urls
+      : productData.image_url
+        ? [productData.image_url]
+        : [];
+
+    updateData.image_urls = [...existingImages, urlData.publicUrl];
+    updateData.image_url = existingImages[0] || urlData.publicUrl;
   }
 
   const { error } = await supabaseClient
