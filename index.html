@@ -2274,6 +2274,7 @@ async function adminLogin(){
 
 async function saveNewProduct(){
   const name = document.getElementById("newProductName").value.trim();
+  const description = document.getElementById("newProductDescription").value.trim();
   const price = Number(document.getElementById("newProductPrice").value);
   const stock = Number(document.getElementById("newProductStock").value);
 
@@ -2336,6 +2337,7 @@ async function saveNewProduct(){
     .from("kovex_products")
     .insert([{
       name,
+      description,
       price,
       stock,
       size_stock,
@@ -2477,6 +2479,11 @@ async function loadAdminProducts(){
   name.id = "newProductName";
   name.placeholder = "Məhsulun adı";
 
+  const description = document.createElement("textarea");
+  description.id = "newProductDescription";
+  description.placeholder = "Məhsul haqqında ətraflı məlumat";
+  description.rows = 4;
+
   const price = document.createElement("input");
   price.id = "newProductPrice";
   price.type = "number";
@@ -2536,6 +2543,7 @@ colorGrid.append(...Object.values(colorStockInputs));
   addBox.append(
   addTitle,
   name,
+  description,
   price,
   stock,
   image,
