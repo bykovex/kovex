@@ -2491,34 +2491,43 @@ async function loadAdminProducts(){
   stock.type = "number";
   stock.placeholder = "Ümumi stok";
 
-  const image = document.createElement("input");
-image.id = "newProductImage";
-image.type = "file";
-image.accept = "image/*";
-image.multiple = false;
-image.style.display = "none";
+    const image = document.createElement("input");
+  image.id = "newProductImage";
+  image.type = "file";
+  image.accept = "image/*";
+  image.multiple = true;
+  image.style.display = "none";
 
-const imageButton = document.createElement("button");
-imageButton.type = "button";
-imageButton.className = "add";
-imageButton.textContent = "Şəkil əlavə et";
-imageButton.onclick = () => image.click();
+  const imageButton = document.createElement("button");
+  imageButton.type = "button";
+  imageButton.className = "add";
+  imageButton.textContent = "Şəkil əlavə et";
+  imageButton.onclick = () => image.click();
 
-const imageCount = document.createElement("p");
-imageCount.id = "newProductImageCount";
-imageCount.textContent = "Hələ şəkil seçilməyib.";
+  const imageCount = document.createElement("p");
+  imageCount.id = "newProductImageCount";
+  imageCount.textContent = "Hələ şəkil seçilməyib.";
 
-image.addEventListener("change", () => {
-  const file = image.files[0];
+  image.addEventListener("change", () => {
+    const selectedFiles = Array.from(image.files || []);
 
-  if(file){
-    newProductImageFiles.push(file);
+    selectedFiles.forEach(file => {
+      const alreadyAdded = newProductImageFiles.some(existing =>
+        existing.name === file.name &&
+        existing.size === file.size &&
+        existing.lastModified === file.lastModified
+      );
+
+      if(!alreadyAdded){
+        newProductImageFiles.push(file);
+      }
+    });
+
     imageCount.textContent =
       "Seçilmiş şəkillər: " + newProductImageFiles.length;
-  }
 
-  image.value = "";
-});
+    image.value = "";
+  }); 
 
   image.addEventListener("change", () => {
   const selectedFiles = Array.from(image.files || []);
