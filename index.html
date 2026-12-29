@@ -2358,6 +2358,7 @@ async function saveNewProduct(){
 
 async function saveAdminProduct(id){
   const price = Number(document.getElementById("adminPrice" + id).value);
+  const description = document.getElementById("adminDescription" + id).value.trim();
   const stock = Number(document.getElementById("adminStock" + id).value);
 
   const size_stock = {};
@@ -2392,9 +2393,16 @@ async function saveAdminProduct(id){
   }
 
   const { error } = await supabaseClient
-    .from("kovex_products")
-    .update({ price, stock, size_stock, color_stock, is_active })
-    .eq("id", id);
+  .from("kovex_products")
+  .update({
+    price,
+    description,
+    stock,
+    size_stock,
+    color_stock,
+    is_active
+  })
+  .eq("id", id); 
 
   if(error){
     alert("Yadda saxlamaq mümkün olmadı: " + error.message);
@@ -2565,6 +2573,12 @@ colorGrid.append(...Object.values(colorStockInputs));
     const title = document.createElement("h3");
     title.textContent = product.name + " (#" + product.id + ")";
 
+    const descriptionInput = document.createElement("textarea");
+    descriptionInput.id = "adminDescription" + product.id;
+    descriptionInput.value = product.description || "";
+    descriptionInput.placeholder = "Məhsul haqqında ətraflı məlumat";
+    descriptionInput.rows = 4;
+
     const priceLabel = document.createElement("p");
     priceLabel.textContent = "Qiymət (AZN)";
 
@@ -2658,6 +2672,7 @@ colorGrid.append(...Object.values(colorInputs));
 
     box.append(
       title,
+      descriptionInput,
       priceLabel,
       priceInput,
       stockLabel,
