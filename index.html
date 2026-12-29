@@ -1624,55 +1624,6 @@ body.cart-open{overflow:hidden}
 
 <div class="products">
   
-<article class="product" id="product4">
-  <div style="display:flex;gap:6px;overflow-x:auto;">
-    <img src="01379B05-5510-4D6E-9236-5EDD7A27048F.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
-    <img src="5B2D566C-871E-4656-AA95-4F475B221978.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
-    <img src="832E6591-A3F2-4FB2-BBB5-CA1CA24EB338.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
-  </div>
-  <h3>SMOG Relaxed Fit Sweatshirt</h3>
-  <p>Grey · M · Good condition · Made in Myanmar</p>
- <p><strong id="price4">15 AZN</strong></p>
-  <p id="stock4">Stok yoxlanılır...</p>
-    <label>Ölçü</label>
-  <select id="size4"></select>
-  <label>Rəng</label>
-  <select id="color4"></select>
-  <button class="add" onclick="addToCart(4)">Səbətə əlavə et</button>
-</article>
-  
-<article class="product" id="product5">
-  <div style="display:flex;gap:6px;overflow-x:auto;">
-    <img src="573F5115-4AC9-4ED8-8A61-63A0B8D8D476.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
-    <img src="527B553A-1FDF-4B8E-8EA5-63352E8BB93A.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
-  </div>
-  <h3>Racing Flag 27 Sweatshirt</h3>
-  <p>SMARTTOOTH · SPORTING</p>
-  <p>Black / White · L/XL · Used</p>
-  <p>Made in Turkey</p>
-  <p><strong id="price5">18 AZN</strong></p>
-  <p id="stock5">Stok yoxlanılır...</p>
-  <select id="size5"></select>
-  <select id="color5"></select>
-  <button class="add" onclick="addToCart(5)">Səbətə əlavə et</button>
-</article>
-
-<article class="product" id="product6">
-  <div style="display:flex;gap:6px;overflow-x:auto;">
-    <img src="E21ECE09-0C27-43C1-817B-177E0FB3EBAA.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
-    <img src="330641B4-4306-481F-B6B0-C4999641A693.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
-    <img src="0D9C5D68-324A-4C51-837E-1F6578DC906C.jpeg" style="width:100%;min-width:100%;height:230px;object-fit:contain;background:#222;">
-  </div>
-  <h3>Looking Fot Miracles Sweatshirt</h3>
-  <p>White · XL · Excellent condition</p>
-  <p>LOOKING FOT MIRACLES · RI17/PROJECT · 1999</p>
-  <p><strong id="price6">17 AZN</strong></p>
-  <p id="stock6">Stok yoxlanılır...</p>
-  <select id="size6"></select>
-  <select id="color6"></select>
-  <button class="add" onclick="addToCart(6)">Səbətə əlavə et</button>
-</article>
-
 
 <div id="dynamicProducts" style="display:contents"></div>
 
@@ -2993,122 +2944,138 @@ document.getElementById("adminTopProduct").textContent =
     container.append(box);
   });
 }
-async function loadDynamicProducts(){
 
+ async function loadDynamicProducts(){
   const container = document.getElementById("dynamicProducts");
 
   const { data, error } = await supabaseClient
     .from("kovex_products")
     .select("id, name, description, price, stock, is_active, image_url, size_stock, color_stock")
-    .gt("id", 6)
     .eq("is_active", true)
     .order("id");
 
   if(error){
-    console.error("Yeni məhsullar yüklənmədi:", error);
+    console.error("Məhsullar yüklənmədi:", error);
     return;
   }
 
   container.innerHTML = "";
 
   data.forEach(product => {
-
     const id = product.id;
 
     products[id] = product.name;
     prices[id] = Number(product.price);
     stockById[id] = Number(product.stock);
+    sizeStockById[id] = product.size_stock || {};
+    colorStockById[id] = product.color_stock || {};
 
     const card = document.createElement("article");
     card.className = "product";
     card.id = "product" + id;
     card.dataset.description = product.description || "";
 
+    const imageBox = document.createElement("div");
+
     if(product.image_url){
-  const imageBox = document.createElement("div");
-  const img = document.createElement("img");
-  img.src = product.image_url;
-  img.alt = product.name;
-  img.style.cssText = "width:100%;height:210px;object-fit:contain;background:#222";
-  imageBox.append(img);
-  card.append(imageBox);
-} else {
-  const art = document.createElement("div");
-  art.className = "product-art";
-  const span = document.createElement("span");
-  span.textContent = "KOVEX";
-  art.append(span);
-  card.append(art);
-}
+      const img = document.createElement("img");
+      img.src = product.image_url;
+      img.alt = product.name;
+      img.style.cssText = "width:100%;height:210px;object-fit:contain;background:#101010;";
+      imageBox.appendChild(img);
+    } else {
+      imageBox.className = "product-art";
+      const span = document.createElement("span");
+      span.textContent = "KOVEX";
+      imageBox.appendChild(span);
+    }
 
     const title = document.createElement("h3");
     title.textContent = product.name;
 
     const description = document.createElement("p");
     description.textContent = product.description || "";
-    description.style.cssText = "color:#999;font-size:11px;line-height:16px;height:32px;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;";
-    
+    description.style.cssText = "color:#999;font-size:11px;line-height:16px;min-height:32px;margin:0 0 8px;";
+
     const price = document.createElement("p");
-    price.textContent = product.price + " AZN";
+    const priceStrong = document.createElement("strong");
+    priceStrong.textContent = product.price + " AZN";
+    price.appendChild(priceStrong);
 
     const stock = document.createElement("p");
     stock.textContent = product.stock > 0
       ? "STOKDA VAR · " + product.stock + " ədəd"
       : "SATILIB";
+    stock.style.color = product.stock > 0 ? "#22c55e" : "#ef4444";
+
+    const sizeLabel = document.createElement("label");
+    sizeLabel.textContent = "Ölçü";
 
     const size = document.createElement("select");
     size.id = "size" + id;
-    const sizeStock = product.size_stock || {};
 
-Object.entries(sizeStock).forEach(([value, quantity]) => {
-  if(Number(quantity) <= 0) return;
+    Object.entries(product.size_stock || {}).forEach(([value, quantity]) => {
+      if(Number(quantity) <= 0) return;
 
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = value + " · " + quantity + " ədəd";
-  size.append(option);
-});
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value + " · " + quantity + " ədəd";
+      size.appendChild(option);
+    });
 
-if(size.options.length === 0){
-  size.disabled = true;
-}
+    if(size.options.length === 0){
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Stokda ölçü yoxdur";
+      size.appendChild(option);
+      size.disabled = true;
+    }
+
+    const colorLabel = document.createElement("label");
+    colorLabel.textContent = "Rəng";
 
     const color = document.createElement("select");
-color.id = "color" + id;
+    color.id = "color" + id;
 
-const colorStock = product.color_stock || {};
-colorStockById[id] = colorStock;
+    Object.entries(product.color_stock || {}).forEach(([value, quantity]) => {
+      if(Number(quantity) <= 0) return;
 
-const availableColors = Object.keys(colorStock);
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value + " · " + quantity + " ədəd";
+      color.appendChild(option);
+    });
 
-availableColors.forEach(value => {
-  const quantity = Number(colorStock[value] || 0);
-
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = quantity > 0
-    ? value + " — " + quantity + " ədəd"
-    : value + " — STOKDA YOXDUR";
-
-  option.disabled = quantity <= 0;
-  color.append(option);
-});
-
-if(availableColors.length === 0 ||
-   !availableColors.some(value => Number(colorStock[value]) > 0)){
-  color.disabled = true;
-}
+    if(color.options.length === 0){
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Stokda rəng yoxdur";
+      color.appendChild(option);
+      color.disabled = true;
+    }
 
     const button = document.createElement("button");
     button.className = "add";
     button.textContent = "Səbətə əlavə et";
     button.onclick = () => addToCart(id);
 
-    card.append(title, description, price, stock, size, color, button);
-addFavoriteButton(card, id);
-container.append(card);
+    card.append(
+      imageBox,
+      title,
+      description,
+      price,
+      stock,
+      sizeLabel,
+      size,
+      colorLabel,
+      color,
+      button
+    );
+
+    addFavoriteButton(card, id);
+    container.appendChild(card);
   });
-}
+} 
 
   console.log("KOVEX Supabase connected");
 function updateFixedProductSizes(id){
