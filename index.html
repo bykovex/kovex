@@ -2392,17 +2392,51 @@ async function saveAdminProduct(id){
     return;
   }
 
-  const { error } = await supabaseClient
-  .from("kovex_products")
-  .update({
+  const updateData = {
     price,
     description,
     stock,
     size_stock,
     color_stock,
     is_active
-  })
-  .eq("id", id); 
+  };
+
+  const imageFile = document.getElementById("adminImage" + id).files[0];
+
+  if(imageFile){
+    if(!imageFile.type.startsWith("image/")){
+      alert("Zəhmət olmasa düzgün şəkil seç.");
+      return;
+    }
+
+    const extension = imageFile.name.split(".").pop().toLowerCase();
+    const filePath = Date.now() + "-" + Math.random().toString(36).slice(2) + "." + extension;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("kovex-images")
+      .upload(filePath, imageFile, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if(uploadError){
+      alert("Şəkil yüklənmədi: " + uploadError.message);
+      return;
+    }
+
+    const { data: urlData } = supabaseClient
+      .storage
+      .from("kovex-images")
+      .getPublicUrl(filePath);
+
+    updateData.image_url = urlData.publicUrl;
+  }
+
+  const { error } = await supabaseClient
+    .from("kovex_products")
+    .update(updateData)
+    .eq("id", id);
 
   if(error){
     alert("Yadda saxlamaq mümkün olmadı: " + error.message);
@@ -2410,8 +2444,10 @@ async function saveAdminProduct(id){
   }
 
   alert("Dəyişikliklər yadda saxlanıldı!");
+
   await loadStock();
   await loadAdminProducts();
+  await loadDynamicProducts();
 }
 
 async function deleteAdminProduct(id, name){
@@ -2572,6 +2608,33 @@ colorGrid.append(...Object.values(colorStockInputs));
 
     const title = document.createElement("h3");
     title.textContent = product.name + " (#" + product.id + ")";
+
+    const imageBox = document.createElement("div");
+imageBox.style.margin = "12px 0";
+
+const imagePreview = document.createElement("img");
+imagePreview.src = product.image_url || "";
+imagePreview.style.cssText = "width:120px;height:120px;object-fit:cover;border-radius:8px;display:block;margin-bottom:10px;";
+
+const imageFileInput = document.createElement("input");
+imageFileInput.type = "file";
+imageFileInput.accept = "image/*";
+imageFileInput.id = "adminImage" + product.id;
+imageFileInput.style.display = "none";
+
+const changeImageButton = document.createElement("button");
+changeImageButton.className = "add";
+changeImageButton.textContent = "Şəkli dəyiş";
+changeImageButton.onclick = () => imageFileInput.click();
+
+imageFileInput.onchange = () => {
+  const file = imageFileInput.files[0];
+  if(file){
+    imagePreview.src = URL.createObjectURL(file);
+  }
+};
+
+imageBox.append(imagePreview, changeImageButton, imageFileInput);
 
     const descriptionInput = document.createElement("textarea");
     descriptionInput.id = "adminDescription" + product.id;
