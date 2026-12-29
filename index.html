@@ -2920,7 +2920,7 @@ async function loadDynamicProducts(){
 
   const { data, error } = await supabaseClient
     .from("kovex_products")
-    .select("id, name, price, stock, is_active, image_url, size_stock, color_stock")
+    .select("id, name, description, price, stock, is_active, image_url, size_stock, color_stock")
     .gt("id", 6)
     .eq("is_active", true)
     .order("id");
@@ -2943,6 +2943,7 @@ async function loadDynamicProducts(){
     const card = document.createElement("article");
     card.className = "product";
     card.id = "product" + id;
+    card.dataset.description = product.description || "";
 
     if(product.image_url){
       const img = document.createElement("img");
@@ -3636,13 +3637,11 @@ function openProductDetail(card){
   document.getElementById("productDetailPrice").textContent =
     price ? price.textContent : "";
 
-  const description = Array.from(card.querySelectorAll("p"))
-    .map(p => p.textContent.trim())
-    .filter(Boolean)
-    .join(" • ");
+  const description = card.dataset.description ||
+  "Məhsul haqqında məlumat əlavə edilməyib.";
 
-  document.getElementById("productDetailDescription").textContent =
-    description;
+document.getElementById("productDetailDescription").textContent =
+  description;
 
   const gallery = document.getElementById("productDetailImages");
   gallery.innerHTML = "";
