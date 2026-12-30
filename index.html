@@ -3132,6 +3132,7 @@ async function loadDynamicProducts(){
       const img = document.createElement("img");
       img.src = imageUrls[0];
       img.alt = product.name;
+      img.dataset.galleryImages = JSON.stringify(imageUrls);
       img.style.cssText = "width:100%;height:210px;object-fit:contain;background:#101010;";
       gallery.appendChild(img);
 
@@ -3798,10 +3799,10 @@ document.getElementById("products").addEventListener("click",function(event){
   const card=image.closest(".product");
   if(!card) return;
 
-  const images=Array.from(card.querySelectorAll("img"))
-    .map(img=>img.src);
+  const images = JSON.parse(image.dataset.galleryImages || "[]");
+  const index = images.indexOf(image.src);
 
-  const index=images.indexOf(image.src);
+  if(images.length === 0) return;
 
   openLightbox(images,index);
 });  
