@@ -2022,18 +2022,91 @@ container.append(row);
 });
 }
 
+
 function toggleLang(){
-lang=lang==="az"?"en":"az";
-document.documentElement.lang=lang;
-document.getElementById("langBtn").textContent=lang==="az"?"EN":"AZ";
-document.querySelectorAll("[data-az]").forEach(el=>{
-el.textContent=el.getAttribute("data-"+lang);
-});
-document.getElementById("customerName").placeholder=lang==="az"?"Adınız və soyadınız":"Your full name";
-document.getElementById("customerPhone").placeholder="+994";
-document.getElementById("customerAddress").placeholder=lang==="az"?"Ünvanınızı yazın":"Enter your address";
-renderCart();
+  lang = lang === "az" ? "en" : "az";
+
+  document.documentElement.lang = lang;
+  document.getElementById("langBtn").textContent =
+    lang === "az" ? "EN" : "AZ";
+
+  document.querySelectorAll("[data-az]").forEach(el => {
+    el.textContent = el.getAttribute("data-" + lang);
+  });
+
+  // Müştəri məlumatları
+  document.getElementById("customerName").placeholder =
+    lang === "az" ? "Adınız və soyadınız" : "Your full name";
+
+  document.getElementById("customerPhone").placeholder = "+994";
+
+  document.getElementById("customerAddress").placeholder =
+    lang === "az" ? "Ünvanınızı yazın" : "Enter your address";
+
+  // Axtarış
+  document.getElementById("productSearch").placeholder =
+    lang === "az" ? "🔍 Məhsul axtar..." : "🔍 Search products...";
+
+  // Məhsul filtri
+  const filterTitle = document.querySelector(".kovex-filters h3");
+  if(filterTitle){
+    filterTitle.textContent =
+      lang === "az" ? "MƏHSULLARI FİLTRLƏ" : "FILTER PRODUCTS";
+  }
+
+  const filterTranslations = {
+    "Bütün ölçülər": "All sizes",
+    "Bütün rənglər": "All colors",
+    "Standart sıralama": "Default sorting",
+    "Əvvəl ucuz": "Price: Low to High",
+    "Əvvəl bahalı": "Price: High to Low",
+    "Ən yeni məhsullar": "Newest products",
+    "Filtrləri sıfırla": "Reset filters"
+  };
+
+  document.querySelectorAll(".kovex-filters option").forEach(option => {
+    const azText = option.dataset.azText || option.textContent;
+    option.dataset.azText = azText;
+    option.textContent =
+      lang === "az" ? azText : (filterTranslations[azText] || azText);
+  });
+
+  const resetButton = document.querySelector(
+    '.kovex-filters button[onclick="resetProductFilters()"]'
+  );
+
+  if(resetButton){
+    resetButton.textContent =
+      lang === "az" ? "Filtrləri sıfırla" : "Reset filters";
+  }
+
+  // Sifariş izləmə
+  const trackingText = document.querySelector("#orderTracking .cart .muted");
+
+  if(trackingText){
+    trackingText.textContent = lang === "az"
+      ? "Sifariş kodunu və telefon nömrəni daxil edərək sifarişinin vəziyyətini öyrən."
+      : "Enter your order code and phone number to check your order status.";
+  }
+
+  document.querySelector('label[for="trackingCode"]').textContent =
+    lang === "az" ? "Sifariş kodu" : "Order code";
+
+  document.querySelector('label[for="trackingPhone"]').textContent =
+    lang === "az" ? "Telefon nömrəsi" : "Phone number";
+
+  const trackingButton = document.querySelector(
+    '#orderTracking button[onclick="trackOrder()"]'
+  );
+
+  if(trackingButton){
+    trackingButton.textContent =
+      lang === "az" ? "SİFARİŞİ YOXLА" : "CHECK ORDER";
+  }
+
+  renderCart();
 }
+
 
 async function sendOrder(){
 if(cart.length===0){
@@ -3202,12 +3275,14 @@ async function loadDynamicProducts(){
 
     const stock = document.createElement("p");
     stock.textContent = product.stock > 0
-      ? "STOKDA VAR · " + product.stock + " ədəd"
-      : "SATILIB";
-    stock.style.color = product.stock > 0 ? "#22c55e" : "#ef4444";
+    ? (lang === "az"
+    ? "STOKDA VAR · " + product.stock + " ədəd"
+      : "IN STOCK · " + product.stock + " items")
+      : (lang === "az" ? "SATILIB" : "SOLD OUT");
+      stock.style.color = product.stock > 0 ? "#22c55e" : "#ef4444";
 
     const sizeLabel = document.createElement("label");
-    sizeLabel.textContent = "Ölçü";
+    sizeLabel.textContent = lang === "az" ? "Ölçü" : "Size";
 
     const size = document.createElement("select");
     size.id = "size" + id;
@@ -3217,20 +3292,20 @@ async function loadDynamicProducts(){
 
       const option = document.createElement("option");
       option.value = value;
-      option.textContent = value + " · " + quantity + " ədəd";
+      option.textContent = value + " · " + quantity + (lang === "az" ? " ədəd" : " items");
       size.appendChild(option);
     });
 
     if(size.options.length === 0){
       const option = document.createElement("option");
       option.value = "";
-      option.textContent = "Stokda ölçü yoxdur";
+      option.textContent = lang === "az" ? "Stokda ölçü yoxdur" : "No sizes in stock";
       size.appendChild(option);
       size.disabled = true;
     }
 
     const colorLabel = document.createElement("label");
-    colorLabel.textContent = "Rəng";
+    colorLabel.textContent = lang === "az" ? "Rəng" : "Color";
 
     const color = document.createElement("select");
     color.id = "color" + id;
@@ -3240,21 +3315,21 @@ async function loadDynamicProducts(){
 
       const option = document.createElement("option");
       option.value = value;
-      option.textContent = value + " · " + quantity + " ədəd";
+      option.textContent = value + " · " + quantity + (lang === "az" ? " ədəd" : " items");
       color.appendChild(option);
     });
 
     if(color.options.length === 0){
       const option = document.createElement("option");
       option.value = "";
-      option.textContent = "Stokda rəng yoxdur";
+      option.textContent = lang === "az" ? "Stokda rəng yoxdur" : "No colors in stock";
       color.appendChild(option);
       color.disabled = true;
     }
 
     const button = document.createElement("button");
     button.className = "add";
-    button.textContent = "Səbətə əlavə et";
+    button.textContent = lang === "az" ? "Səbətə əlavə et" : "Add to cart";
     button.onclick = () => addToCart(id);
 
     card.append(
