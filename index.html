@@ -2688,9 +2688,12 @@ function renderProductImages(){
       await saveProductImages(images);
     };
 
-    item.append(label, preview, primaryButton, replaceButton, replaceInput, deleteButton);
+        item.append(label, preview, primaryButton, replaceButton, replaceInput, deleteButton);
     imageBox.appendChild(item);
   });
+
+  // YENİ ŞƏKİL ƏLAVƏ ET DÜYMƏSİ
+  imageBox.append(addImageButton, addImageInput);
 }
 
 const addImageInput = document.createElement("input");
@@ -2719,7 +2722,6 @@ addImageInput.onchange = async () => {
   await saveProductImages(images);
 };
 
-imageBox.append(addImageButton, addImageInput);
 renderProductImages();
 
     const descriptionInput = document.createElement("textarea");
