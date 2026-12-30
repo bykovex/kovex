@@ -3118,6 +3118,12 @@ async function loadDynamicProducts(){
     const imageUrls = Array.isArray(product.image_urls) && product.image_urls.length
       ? product.image_urls
       : (product.image_url ? [product.image_url] : []);
+  
+    // Məhsulun bütün şəkillərini əvvəlcədən yüklə
+    imageUrls.forEach(url => {
+    const preloadImage = new Image();
+    preloadImage.src = url;
+});
 
     if(imageUrls.length){
       const gallery = document.createElement("div");
@@ -3148,13 +3154,25 @@ async function loadDynamicProducts(){
 
         prev.onclick = () => {
           currentImage = (currentImage - 1 + imageUrls.length) % imageUrls.length;
+          img.style.opacity = "0";
           img.src = imageUrls[currentImage];
+
+          img.onload = () => {
+          img.style.transition = "opacity 0.2s ease";
+          img.style.opacity = "1";
+        };
           counter.textContent = (currentImage + 1) + " / " + imageUrls.length;
         };
 
         next.onclick = () => {
           currentImage = (currentImage + 1) % imageUrls.length;
+          img.style.opacity = "0";
           img.src = imageUrls[currentImage];
+
+          img.onload = () => {
+          img.style.transition = "opacity 0.2s ease";
+          img.style.opacity = "1";
+        };
           counter.textContent = (currentImage + 1) + " / " + imageUrls.length;
         };
 
