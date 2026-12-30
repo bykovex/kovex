@@ -2354,55 +2354,6 @@ async function saveAdminProduct(id){
     is_active
   };
 
-  const imageFile = document.getElementById("adminImage" + id).files[0];
-
-  if(imageFile){
-    if(!imageFile.type.startsWith("image/")){
-      alert("Zəhmət olmasa düzgün şəkil seç.");
-      return;
-    }
-
-    const extension = imageFile.name.split(".").pop().toLowerCase();
-    const filePath = Date.now() + "-" + Math.random().toString(36).slice(2) + "." + extension;
-
-    const { error: uploadError } = await supabaseClient
-      .storage
-      .from("kovex-images")
-      .upload(filePath, imageFile, {
-        cacheControl: "3600",
-        upsert: false
-      });
-
-    if(uploadError){
-      alert("Şəkil yüklənmədi: " + uploadError.message);
-      return;
-    }
-
-    const { data: urlData } = supabaseClient
-      .storage
-      .from("kovex-images")
-      .getPublicUrl(filePath);
-
-        const { data: productData, error: fetchError } = await supabaseClient
-      .from("kovex_products")
-      .select("image_urls,image_url")
-      .eq("id", id)
-      .single();
-
-    if(fetchError){
-      alert("Məhsul şəkilləri oxunmadı: " + fetchError.message);
-      return;
-    }
-
-    const existingImages = Array.isArray(productData.image_urls)
-      ? productData.image_urls
-      : productData.image_url
-        ? [productData.image_url]
-        : [];
-
-    updateData.image_urls = [...existingImages, urlData.publicUrl];
-    updateData.image_url = existingImages[0] || urlData.publicUrl;
-  }
 
   const { error } = await supabaseClient
     .from("kovex_products")
@@ -2470,7 +2421,7 @@ async function loadAdminProducts(){
 
   const { data, error } = await supabaseClient
     .from("kovex_products")
-    .select("id, name, description, price, stock, is_active, image_url, size_stock, color_stock")
+    .select("id, name, description, price, stock, is_active, image_url, image_urls, size_stock, color_stock")
     .order("id");
 
   if(error){
@@ -2550,17 +2501,6 @@ async function loadAdminProducts(){
   image.addEventListener("change", () => {
   const selectedFiles = Array.from(image.files || []);
 
-  selectedFiles.forEach(file => {
-    const alreadyAdded = newProductImageFiles.some(existing =>
-      existing.name === file.name &&
-      existing.size === file.size &&
-      existing.lastModified === file.lastModified
-    );
-
-    if(!alreadyAdded){
-      newProductImageFiles.push(file);
-    }
-  });
 
   image.value = "";
 });
@@ -2634,31 +2574,153 @@ colorGrid.append(...Object.values(colorStockInputs));
     title.textContent = product.name + " (#" + product.id + ")";
 
     const imageBox = document.createElement("div");
-imageBox.style.margin = "12px 0";
+imageBox.style.cssText = "margin:12px 0;display:flex;flex-wrap:wrap;gap:10px;";
 
-const imagePreview = document.createElement("img");
-imagePreview.src = product.image_url || "";
-imagePreview.style.cssText = "width:120px;height:120px;object-fit:cover;border-radius:8px;display:block;margin-bottom:10px;";
+let productImages = Array.isArray(product.image_urls)
+  ? [...product.image_urls]
+  : (product.image_url ? [product.image_url] : []);
 
-const imageFileInput = document.createElement("input");
-imageFileInput.type = "file";
-imageFileInput.accept = "image/*";
-imageFileInput.id = "adminImage" + product.id;
-imageFileInput.style.display = "none";
+async function saveProductImages(images){
+  const { error } = await supabaseClient
+    .from("kovex_products")
+    .update({
+      image_urls: images,
+      image_url: images[0] || ""
+    })
+    .eq("id", product.id);
 
-const changeImageButton = document.createElement("button");
-changeImageButton.className = "add";
-changeImageButton.textContent = "Şəkli dəyiş";
-changeImageButton.onclick = () => imageFileInput.click();
-
-imageFileInput.onchange = () => {
-  const file = imageFileInput.files[0];
-  if(file){
-    imagePreview.src = URL.createObjectURL(file);
+  if(error){
+    alert("Şəkillər yadda saxlanmadı: " + error.message);
+    return false;
   }
+
+  productImages = [...images];
+  await loadAdminProducts();
+  await loadDynamicProducts();
+  return true;
+}
+
+async function uploadProductImage(file){
+  if(!file.type.startsWith("image/")){
+    alert("Düzgün şəkil seç.");
+    return null;
+  }
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const filePath = Date.now() + "-" + Math.random().toString(36).slice(2) + "." + extension;
+
+  const { error } = await supabaseClient
+    .storage
+    .from("kovex-images")
+    .upload(filePath, file, {
+      cacheControl: "3600",
+      upsert: false
+    });
+
+  if(error){
+    alert("Şəkil yüklənmədi: " + error.message);
+    return null;
+  }
+
+  const { data } = supabaseClient
+    .storage
+    .from("kovex-images")
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
+
+function renderProductImages(){
+  imageBox.innerHTML = "";
+
+  productImages.forEach((url, index) => {
+    const item = document.createElement("div");
+    item.style.cssText = "width:125px;padding:6px;background:#222;border-radius:8px;";
+
+    const preview = document.createElement("img");
+    preview.src = url;
+    preview.style.cssText = "width:100%;height:110px;object-fit:cover;border-radius:6px;";
+
+    const label = document.createElement("p");
+    label.textContent = index === 0 ? "Əsas şəkil" : "Şəkil " + (index + 1);
+    label.style.cssText = "font-size:12px;color:white;";
+
+    const primaryButton = document.createElement("button");
+    primaryButton.className = "add";
+    primaryButton.textContent = "Əsas et";
+    primaryButton.onclick = async () => {
+      if(index === 0) return;
+      const images = [...productImages];
+      images.splice(index, 1);
+      images.unshift(url);
+      await saveProductImages(images);
+    };
+
+    const replaceInput = document.createElement("input");
+    replaceInput.type = "file";
+    replaceInput.accept = "image/*";
+    replaceInput.style.display = "none";
+
+    const replaceButton = document.createElement("button");
+    replaceButton.className = "add";
+    replaceButton.textContent = "Dəyiş";
+    replaceButton.onclick = () => replaceInput.click();
+
+    replaceInput.onchange = async () => {
+      const file = replaceInput.files[0];
+      if(!file) return;
+
+      const newUrl = await uploadProductImage(file);
+      if(!newUrl) return;
+
+      const images = [...productImages];
+      images[index] = newUrl;
+      await saveProductImages(images);
+    };
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "add";
+    deleteButton.textContent = "Sil";
+    deleteButton.onclick = async () => {
+      if(!confirm("Bu şəkli silmək istəyirsən?")) return;
+
+      const images = productImages.filter((_, i) => i !== index);
+      await saveProductImages(images);
+    };
+
+    item.append(label, preview, primaryButton, replaceButton, replaceInput, deleteButton);
+    imageBox.appendChild(item);
+  });
+}
+
+const addImageInput = document.createElement("input");
+addImageInput.type = "file";
+addImageInput.accept = "image/*";
+addImageInput.multiple = true;
+addImageInput.style.display = "none";
+
+const addImageButton = document.createElement("button");
+addImageButton.className = "add";
+addImageButton.textContent = "Yeni şəkil əlavə et";
+addImageButton.onclick = () => addImageInput.click();
+
+addImageInput.onchange = async () => {
+  const files = Array.from(addImageInput.files || []);
+  if(!files.length) return;
+
+  const images = [...productImages];
+
+  for(const file of files){
+    const url = await uploadProductImage(file);
+    if(!url) return;
+    images.push(url);
+  }
+
+  await saveProductImages(images);
 };
 
-imageBox.append(imagePreview, changeImageButton, imageFileInput);
+imageBox.append(addImageButton, addImageInput);
+renderProductImages();
 
     const descriptionInput = document.createElement("textarea");
     descriptionInput.id = "adminDescription" + product.id;
